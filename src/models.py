@@ -76,6 +76,6 @@ SPECS = {
     "ahlawat": ModelSpec("ahlawat", lambda c: AhlawatCNN(n_channels=c), win_s=8, decim=2, layout="1d",
                          channels={"chbmit": "bipolar18", "siena": "bipolar18"}, lr=1e-4, max_epochs=200, patience=20),
     "eegformer": ModelSpec("eegformer", lambda c: EEGformer(n_channels=c), win_s=8, decim=1, layout="1d",
-                           channels={"chbmit": "temporal4", "siena": "temporal4"}, lr=5e-5, max_epochs=50,
+                           channels={"chbmit": "temporal4", "siena": "temporal4", "seizeit2": "bte2"}, lr=5e-5, max_epochs=50,
                            patience=20, batch=16, pretrain_epochs=100, pretrain_patience=20),
 }

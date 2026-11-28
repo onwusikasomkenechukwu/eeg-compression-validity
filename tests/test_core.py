@@ -551,3 +551,25 @@ def test_eegformer_check_protocol_and_event_metrics(monkeypatch):
     s, a = pipeline.run_eegformer_check(folds, 1, None, _TinyDataset, pre, seed=0, threads=1, log=lambda m: None)
     assert s["protocol"] == "eegformer" and s["test_records"] == ["s1"] and s["train_records"] == 2
     assert s["check"][0]["seizures"] == 1 and len(a["test_fp32"]) == len(window_starts(600 * FS, g.win, 2 * FS))
+    assert s["loss"] == "weighted"
+    # The exploratory unweighted-loss diagnosis trains both phases with plain cross-entropy.
+    sp, pre_u = pipeline.pretrain(["s0"], None, _TinyDataset, seed=0, threads=1, log=lambda m: None, loss="unweighted")
+    su, au = pipeline.run_eegformer_check(folds, 1, None, _TinyDataset, pre_u, seed=0, threads=1, log=lambda m: None,
+                                          loss="unweighted")
+    assert sp["loss"] == su["loss"] == "unweighted"
+    assert not np.array_equal(au["test_fp32"], a["test_fp32"])
+
+
+def test_pretrain_pool_keeps_the_test_subjects_channel_pair():
+    """SeizeIT2: pre-training pools only subjects recorded with the test subject's channel pair."""
+    import types
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+    from run_patient import pretrain_pool
+    pairs = {"a": ("L", "C"), "b": ("L", "C"), "c": ("R", "C"), "d": ("L", "C")}
+    ds = types.SimpleNamespace(
+        patient_groups=lambda root: [(p,) for p in pairs],
+        montage=lambda root, p: pairs[p],
+        usable_records=lambda root, p, ch: [(f"{p}1", True), (f"{p}2", False)])
+    assert pretrain_pool(ds, "x", "a", "bte2", "plan") == ["b1", "d1"]
+    del ds.montage  # datasets without per-subject pairs keep every other person
+    assert pretrain_pool(ds, "x", "a", "bte2", "plan") == ["b1", "c1", "d1"]

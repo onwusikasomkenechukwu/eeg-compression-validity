@@ -54,6 +54,8 @@ Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Liter
 | `scripts/check_epidenet.py`, `scripts/check_ahlawat.py` | Implementation checks: EpiDeNet's MAC count; Ahlawat's model against the EEGCNN class in his code |
 | `scripts/check_eegformer.py`, `scripts/eegformer_gate.py` | EEGformer fidelity checks A (architecture, INT8 operator coverage) and C (protocol-matched) |
 | `scripts/run_eegformer_ws.sh` | The whole EEGformer run on the workstation: `preflight`, `run --registered`, `status` |
+| `scripts/run_seizeit2_ws.sh` | Workstation: post-hoc check C diagnosis (`diagnose`), and the SeizeIT2 replication of update 9 (`preflight`, `run --registered`, `status`) |
+| `scripts/posthoc_mlhc.py`, `scripts/eegformer_check_diagnosis.py` | Post-hoc, exploratory analyses for the MLHC paper (`paper/posthoc/`) and the threshold sweep of EEGformer's check C |
 | `tests/test_core.py` | Correctness tests (scoring, alarm timing, folds, BN folding, quantization, QAT, endpoint, statistics, dataset counts) |
 | `runs/` | Outputs per run (see Status above); `pilot_chb01_v1/GATE.md` is the pipeline-gate report from the chb01 pilot |
 

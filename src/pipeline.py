@@ -611,12 +611,14 @@ def load_records(paths, cache_root, ds, channels, g):
     return out
 
 
-def pretrain(pool_paths, cache_root, ds, model="eegformer", seed=0, threads=4, device="cpu", log=print):
+def pretrain(pool_paths, cache_root, ds, model="eegformer", seed=0, threads=4, device="cpu", log=print,
+             loss="weighted"):
     """Subject-independent pre-training (EEGformer's first phase) on the records in pool_paths:
     the seizure records of patients other than the test patient (other people only: CHB-MIT's
     chb01 and chb21 count as one). Training windows as in run_fold (seizure windows every 1 s,
     background windows sampled at BG_PER_SZ per seizure window); a stratified random
-    PRETRAIN_HOLDOUT of them is held out to pick the best epoch; class-weighted cross-entropy;
+    PRETRAIN_HOLDOUT of them is held out to pick the best epoch; class-weighted cross-entropy (loss
+    "unweighted": plain cross-entropy, the exploratory diagnosis of check C);
     normalization from the pool's training windows. Returns (summary, arrays); arrays holds the
     pre-trained weights (w_pre__*) for run_fold and run_eegformer_check."""
     spec = SPECS[model]
@@ -636,9 +638,9 @@ def pretrain(pool_paths, cache_root, ds, model="eegformer", seed=0, threads=4, d
         f"held out {len(yh)} ({yh.sum()} seizure)")
     torch.manual_seed(seed)
     net, info = fit(spec.make(X.shape[1]), X, y, Xh, yh, mean, std, seed, device, log, spec.lr,
-                    spec.pretrain_epochs, spec.pretrain_patience, Geometry(spec), batch=spec.batch)
+                    spec.pretrain_epochs, spec.pretrain_patience, Geometry(spec), LOSSES[loss], batch=spec.batch)
     summary = {"model": model, "dataset": ds.NAME, "seed": seed, "device": device, "environment": describe(device),
-               "pool_records": len(recs), "pool_windows": int(len(y)), "pool_seizure_windows": int(y.sum()),
+               "loss": loss, "pool_records": len(recs), "pool_windows": int(len(y)), "pool_seizure_windows": int(y.sum()),
                "holdout_windows": int(len(yh)), "training": info,
                "timing": {"total_s": time.perf_counter() - t0}}
     arrays = {"pre_norm_mean": mean, "pre_norm_std": std, "pool_records": np.array(len(recs)),
@@ -699,13 +701,14 @@ def eegformer_event_metrics(rec, pred, g):
 
 
 def run_eegformer_check(folds, k, cache_root, ds, pretrained, model="eegformer", seed=0, threads=4,
-                        device="cpu", log=print):
+                        device="cpu", log=print, loss="weighted"):
     """Fidelity check C (update 8), FP32 only: EEGformer's CHB-MIT protocol on chb01-chb08.
     folds: one seizure record each (records.loocv_seizure_folds). Fine-tunes `pretrained`
     (pre-trained on the seizure records of the other chb01-08 patients) on the patient's other
     seizure records, a stratified random PRETRAIN_HOLDOUT of the training windows picking the best
     epoch; tests on fold k with the predicted class (probability > 0.5) and
-    eegformer_event_metrics. Training windows, preprocessing and loss as in run_fold."""
+    eegformer_event_metrics. Training windows, preprocessing and loss as in run_fold; loss
+    "unweighted" (plain cross-entropy) is the exploratory post-hoc diagnosis."""
     spec = SPECS[model]
     g = Geometry(spec)
     channels = spec.channels[ds.NAME]
@@ -721,7 +724,7 @@ def run_eegformer_check(folds, k, cache_root, ds, pretrained, model="eegformer",
     std = X.astype(np.float32).std(axis=(0, 2), keepdims=True)[0] + 1e-6
     log(f"fine-tuning windows {len(y)} ({y.sum()} seizure), held out {len(yh)} ({yh.sum()} seizure)")
     net, info = train_fp32(X, y, Xh, yh, mean, std, seed, device, log, spec, g,
-                           init_state=pretrained_state(pretrained))
+                           class_weight=LOSSES[loss], init_state=pretrained_state(pretrained))
     metrics, scores = [], []
     for _, r in test:
         Xr, _ = eval_windows(r, g, hop=CHECK_HOP_S * g.fs)
@@ -732,7 +735,7 @@ def run_eegformer_check(folds, k, cache_root, ds, pretrained, model="eegformer",
                "fold": k, "seed": seed, "device": device, "environment": describe(device),
                "test_records": [p.replace("\\", "/").split("/")[-1] for p, _ in test],
                "train_records": len(train), "train_windows": int(len(y)), "train_seizure_windows": int(y.sum()),
-               "pretrained": pretrained_info(pretrained), "training": info, "check": metrics,
+               "loss": loss, "pretrained": pretrained_info(pretrained), "training": info, "check": metrics,
                "timing": {"total_s": time.perf_counter() - t0}}
     arrays = {"test_fp32": np.concatenate(scores).astype(np.float32), "norm_mean": mean, "norm_std": std,
               **{f"w_fp32__{n}": v.numpy() for n, v in net.state_dict().items()}}

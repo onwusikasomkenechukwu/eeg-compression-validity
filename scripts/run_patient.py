@@ -10,8 +10,9 @@
              eegformer (fidelity check C of update 8: EEGformer's own CHB-MIT protocol on
                        chb01-chb08, FP32 only; --model eegformer)
   --loss    weighted   (default; every registered run)
-            unweighted (epidenet protocol only: plain cross-entropy, the exploratory
-                        post hoc test of the failed check; output runs/gate_check_unweighted)
+            unweighted (epidenet or eegformer protocol: plain cross-entropy, the exploratory
+                        post hoc test of the failed check; output runs/gate_check_unweighted
+                        or runs/eegformer_check_unweighted)
 
 Each job writes
   <out>/<unit>/fold<k>_seed<s>.json   summary, frontier rows, thresholds, timing, environment
@@ -86,11 +87,14 @@ PRETRAIN_WAIT_S = 24 * 3600
 
 def pretrain_pool(ds, data_root, unit, channels, protocol):
     """Seizure records of every other person: all other patients (plan protocol) or the other
-    chb01-08 patients (eegformer protocol). Patient groups keep one person's patients together."""
+    chb01-08 patients (eegformer protocol). Patient groups keep one person's patients together.
+    Where the channel pair varies by subject (SeizeIT2: ds.montage), only subjects recorded with
+    the test subject's pair, in the same order, so every input channel means the same thing."""
     groups = ds.patient_groups(data_root)
     own = next(g for g in groups if unit in g)
     allowed = set(CHECK_PATIENTS) if protocol == "eegformer" else None
-    return [p for g in groups if g != own for pat in g if allowed is None or pat in allowed
+    same = (lambda pat: ds.montage(data_root, pat) == ds.montage(data_root, unit)) if hasattr(ds, "montage") else (lambda pat: True)
+    return [p for g in groups if g != own for pat in g if (allowed is None or pat in allowed) and same(pat)
             for p, has in ds.usable_records(data_root, pat, channels) if has]
 
 
@@ -146,7 +150,7 @@ def _job(args):
         channels = SPECS[model].channels[dataset]
         kw = dict(model=model, seed=seed, threads=threads, device=_DEVICE, log=log_lines.append)
         if is_pre:
-            summary, arrays = pretrain(pretrain_pool(ds, data_root, unit, channels, protocol), cache, ds, **kw)
+            summary, arrays = pretrain(pretrain_pool(ds, data_root, unit, channels, protocol), cache, ds, loss=loss, **kw)
             summary["protocol"] = protocol
         else:
             folds, names = build_folds(ds, data_root, arm, unit, channels, protocol)
@@ -157,7 +161,7 @@ def _job(args):
             if protocol == "epidenet":
                 summary, arrays = run_reimplementation_check(folds, k, cache, ds, loss=loss, **kw)
             elif protocol == "eegformer":
-                summary, arrays = run_eegformer_check(folds, k, cache, ds, pre, **kw)
+                summary, arrays = run_eegformer_check(folds, k, cache, ds, pre, loss=loss, **kw)
             else:
                 summary, arrays = run_fold(folds, k, cache, ds, pretrained=pre, **kw)
         summary["patient"] = names[k] if (arm == "cross" and not is_pre) else unit
@@ -186,7 +190,7 @@ def main():
                     help="epidenet: the FP32 reimplementation check (patient arm only); "
                          "eegformer: EEGformer's fidelity check C on chb01-08 (FP32 only)")
     ap.add_argument("--loss", default="weighted", choices=["weighted", "unweighted"],
-                    help="unweighted: plain cross-entropy (epidenet protocol only; exploratory)")
+                    help="unweighted: plain cross-entropy (epidenet or eegformer protocol; exploratory)")
     ap.add_argument("--patients", nargs="+", default=["chb01"],
                     help="patient ids, or 'all' (patient arm; ignored by the cross arm)")
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
@@ -216,14 +220,17 @@ def main():
         sys.exit("--model eegformer runs with --protocol plan or eegformer")
     if args.model == "eegformer" and args.arm == "cross":
         sys.exit("--model eegformer: the cross-patient arm is not part of update 8")
-    if args.loss != "weighted" and args.protocol != "epidenet":
-        sys.exit("--loss unweighted applies to --protocol epidenet only")
+    if args.loss != "weighted" and args.protocol == "plan":
+        sys.exit("--loss unweighted applies to --protocol epidenet or eegformer only")
     # Separate folders: the designs share job names, and a finished job is skipped.
     default_out = {("plan", "weighted"): "stage0", ("epidenet", "weighted"): "gate_check",
                    ("epidenet", "unweighted"): "gate_check_unweighted",
-                   ("eegformer", "weighted"): "eegformer_check"}[(args.protocol, args.loss)]
+                   ("eegformer", "weighted"): "eegformer_check",
+                   ("eegformer", "unweighted"): "eegformer_check_unweighted"}[(args.protocol, args.loss)]
     if args.model == "eegformer" and args.protocol == "plan" and args.out is None:
         default_out = "stage4_eegformer"
+    if args.dataset != "chbmit" and args.out is None:
+        sys.exit(f"--dataset {args.dataset}: pass --out (the default folders hold CHB-MIT runs)")
     args.out = args.out or os.path.join(ROOT, "runs", default_out)
 
     from models import SPECS
