@@ -1,0 +1,38 @@
+arxiv_id,first_author,year,query,title,title_screen,reason
+2611.26929,Johny,2026,A,Large Reported CHB-MIT Adaptation Gains Disappear with Pretrained Encoders and Matched Probes,context,reproducibility of CHB-MIT results; no compression
+2607.14314,Li,2026,A;B,NeuroGRIP: Retrieval-Augmented Graph Refinement for Knowledge-Grounded EEG Seizure Diagnosis,exclude,no compression or low-power deployment
+2607.16296,Ahlawat,2026,A;B,"Efficient EEG Seizure Detection Using INT8 Quantization, Channel Pruning, and Spiking Neural Networks",include,INT8 PTQ/QAT and pruning of a seizure detector (already in audit)
+2606.12742,Shayeste Roodi,2026,A;B,Reducing the Complexity of Deep Learning Models for EEG Analysis on Wearable Devices,include,8/4-bit quantization of a seizure detector (already in audit)
+2509.05190,Mounvik K,2025,A,Accuracy-Constrained CNN Pruning for Efficient and Reliable EEG-Based Seizure Detection,include,structured pruning (already in audit)
+2406.16948,Werner,2024,A;B,Energy-Efficient Seizure Detection Suitable for low-power Applications,full-text,low-power seizure detector; check for compression vs float comparison
+2206.09951,Li,2022,A;B,Seizure Detection and Prediction by Parallel Memristive Convolutional Neural Networks,include,QAT for low-resolution crossbars (already in audit)
+2012.00307,Liu,2020,A;B,Edge Deep Learning for Neural Implants,include,8-bit fixed point (already in audit)
+1806.04549,Hügle,2018,A;B,Early Seizure Detection with an Energy-Efficient Convolutional Neural Network on an Implantable Microcontroller,exclude-checked,not compressed (audit); cited as context
+1401.0742,Chattopadhyay,2014,A,Data Smashing,exclude,not seizure detection
+2610.05919,Hewa Dehigahawattage,2026,B,Non-invasive Seizure Detection Using Wearable Wrist-worn Accelerometry and Deep Learning,exclude,accelerometry only
+2609.37730,Kim,2026,B,Spatiotemporal Hyperedges for EEG Seizure Detection and Prediction,exclude,no compression
+2606.22258,Kheirollahi,2026,B,From Handcrafted Features to Functional Edge Learning: Evolution of EEG Seizure Detection Frameworks,full-text,review; check for compression coverage
+2606.11970,Stiehl,2026,B,Low-Density EEG for Seizure Detection: Evaluating CNN-RNN Architectures on a Behind-the-Ear Montage Setup,context,behind-the-ear EEG (SeizeIT2-type); no compression
+2511.01275,Li,2025,B,Adversarial Spatio-Temporal Attention Networks for Epileptic Seizure Forecasting,exclude,forecasting
+2510.20997,Ghawaly,2025,B,Exploring Spiking Neural Networks for Binary Classification in Multivariate Time Series at the Edge,full-text,SNN at the edge; check whether seizure EEG and float comparison
+2511.05503,Cuyckens,2025,B,iEEG Seizure Detection with a Sparse Hyperdimensional Computing Accelerator,uncertain,low precision by design (protocol: decide on criterion 3)
+2510.05123,Banerjee,2025,B,A Scalable AI Driven IoT Integrated Cognitive Digital Twin for Multi-Modal Neuro-Oncological Prognostics,exclude,not seizure detection
+2509.13974,Shahbazinia,2025,B,Personalization on a Budget: Minimally-Labeled Continual Learning for Resource-Efficient Seizure Detection,full-text,resource-efficient; check for compression
+2502.06438,Tegon,2025,B,FEMBA: Efficient and Scalable EEG Analysis with a Bidirectional Mamba Foundation Model,context,predecessor of FEMBA on the Edge (audit row 13)
+2410.16613,Lia,2024,B,Real-time Sub-milliwatt Epilepsy Detection Implemented on a Spiking Neural Network Edge Inference Processor,uncertain,SNN by design (criterion 3)
+2405.19277,Vo,2024,B,Deep Latent Variable Modeling of Physiological Signals,exclude,thesis; no compression of a seizure detector
+2404.05241,Aminifar,2024,B,LightFF: Lightweight Inference for Forward-Forward Algorithm,full-text,lightweight inference with a seizure application; check
+2402.08099,Galeote-Checa,2024,B,Time series segmentation for recognition of epileptiform patterns recorded via Microelectrode Arrays in vitro,exclude,in vitro
+2312.12587,Vora,2023,B,Real-Time Diagnostic Integrity Meets Efficiency: A Novel Platform-Agnostic Architecture for Physiological Signal Compression,exclude,signal compression not model compression
+2304.06038,Zheng,2023,B,Knowledge-Distilled Graph Neural Networks for Personalized Epileptic Seizure Detection,include,knowledge distillation (already in audit)
+2303.14745,Pale,2023,B,Combining General and Personalized Models for Epilepsy Detection with Hyperdimensional Computing,uncertain,HDC by design (criterion 3)
+2301.10167,Yan,2022,B,EEG Opto-processor: epileptic seizure detection using diffractive photonic computing units,uncertain,photonic hardware; check precision
+2208.00885,Baghersalimi,2022,B,Many-to-One Knowledge Distillation of Real-Time Epileptic Seizure Detection for Low-Power Wearable Internet of Things Systems,include,knowledge distillation for low-power wearables (new)
+2202.06284,Yan,2022,B,Significant Low-dimensional Spectral-temporal Features for Seizure Detection,exclude,feature selection; no compression
+2110.02169,Chua,2021,B,SOUL: An Energy-Efficient Unsupervised Online Learning Seizure Detection Classifier,uncertain,low-power classifier by design
+2102.08555,Lammie,2021,B,Towards Memristive Deep Learning Systems for Real-time Mobile Epileptic Seizure Prediction,exclude,prediction only
+2010.09457,Zhu,2020,B,Closed-Loop Neural Interfaces with Embedded Machine Learning,context,review of embedded ML for neural interfaces
+2006.07900,Zhu,2020,B,ResOT: Resource-Efficient Oblique Trees for Neural Signal Classification,uncertain,trees with quantization; criterion 2/3
+1912.01853,Bose,2019,B,ADEPOS: A Novel Approximate Computing Framework for Anomaly Detection Systems and its Implementation in 65nm CMOS,full-text,approximate computing; check seizure application
+1903.08864,Iesmantas,2019,B,Convolutional neural network for detection and classification of seizures in clinical data,exclude,no compression
+1407.5949,Prasad,2014,B,Deep Recurrent Neural Networks for Time Series Prediction,exclude,not seizure detection
