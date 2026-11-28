@@ -64,4 +64,14 @@ Computed 2026-11-28 from the committed job summaries, after every registered res
 
   So the failure is the operating point that class-weighted training and a 0.5 threshold produce, not the model's ability to separate seizures. Caveat: these thresholds are picked on the test data, so the sweep only shows the curve can reach that point. It does not show a threshold chosen on validation data would.
 - **Where the false positives are:** one patient, chb06, produces 76% of them (47.8 per hour).
-- **Unweighted cross-entropy in both phases:** [pending: `bash scripts/run_seizeit2_ws.sh diagnose` on the workstation]. Does an unweighted loss move the 0.5 threshold close to the published point?
+- **Unweighted cross-entropy in both phases** (144 jobs, seeds 0–2, `runs/eegformer_check_unweighted`): at the registered 0.5 threshold, detection 0.992 (43–44/44) and 9.18 false-positive events per hour. Check C still fails, but false positives fall to about 40% of the class-weighted model's 22.65 per hour.
+  - **Threshold sweep:** the unweighted model reaches the published region at lower thresholds than the weighted one.
+
+    | threshold | detection | event FP/h |
+    |---|---|---|
+    | 0.995 | 0.795 | 0.28 |
+    | 0.999 | 0.727 | 0.014 |
+
+    At 0.995 it would meet the registered pass rule, but that threshold was picked on test data, so this does not rescue check C.
+  - **chb06** still produces most of the false positives (62%).
+  - **Reading:** both unstated choices matter. Class weighting raises the false positives about 2.5-fold. The decision threshold matters more: at 0.5, neither loss comes within a factor of 30 of the published 0.15 per hour. The published operating point needs a threshold near 0.99 or above, or an equivalent calibration step, and the paper does not state one.

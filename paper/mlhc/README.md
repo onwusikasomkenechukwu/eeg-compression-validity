@@ -5,7 +5,6 @@
 - `figures/`: rebuilt by `scripts/paper_figures.py` (the design schematic, the frontier example, the forest plot, threshold transfer and false-alarm definitions) and `scripts/posthoc_mlhc.py` (window metrics against the frontier, and the cost curve). All figures come from the committed job summaries.
 - Red `\todo{}` items are placeholders for:
   - SeizeIT2 (update 9);
-  - the unweighted-loss rerun of check C;
   - the IEEE Xplore and ACM searches and the PRISMA flow diagram;
   - the table of OSF updates;
   - the anonymized links.
