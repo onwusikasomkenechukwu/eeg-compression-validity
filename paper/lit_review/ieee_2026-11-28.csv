@@ -1,0 +1,96 @@
+query,first_author,year,venue,title,title_screen
+A,Majhi,2026,NEWCAS,Robust and Trustworthy TinyML-Based EEG Seizure Detection with Quantized Inference,full-text
+A,Jangid,2025,BioCAS,Low Complexity Optimization of MLP Framework for Real-time EEG Seizure Monitoring,full-text
+A,Zhu,2019,BioCAS,Cost-Efficient Classification for Neurological Disease Detection,uncertain (trees; criterion 2/3)
+A,Popa,2026,IEEE Access,An End-to-End Automated Pipeline for EEG Classification on TinyML Platforms: From Signal to On-Device Inference,full-text
+A,Chatchavalvong,2024,ECTI-CON,Absence Seizure Detection Based on Embedded Machine Learning,full-text
+A,Werner,2024,IJCNN,Energy-Efficient Seizure Detection Suitable for Low-Power Applications,full-text (also arXiv 2406.16948)
+A,Moosavi,2023,NER,Linear Feedback Control of Spreading Dynamics in Stochastic Nonlinear Network Models: Epileptic Seizures,exclude
+A,Favresse,2026,IEEE TBME (early access),Analysis of the Impact of Hardware Front-End Limitations on Vagus Nerve Electroneurogram-Based Seizure Detection,exclude (not EEG)
+A,Zhu,2019,Asilomar,Hardware-Efficient Seizure Detection,uncertain (criterion 3)
+A,Young,2009,I2MTC,A low-cost real-time closed-loop epileptic seizure monitor and controller,exclude (no learned model compression)
+A,Lee,2025,IEEE TBCAS,RVDLAHA: An RISC-V DLA Hardware Architecture for On-Device Real-Time Seizure Detection and Personalization in Wearable Applications,include (already cited)
+A,Rostaghi,2022,IEEE TFS,Fuzzy Dispersion Entropy: A Nonlinear Measure for Signal Analysis,exclude
+A,Hügle,2018,IJCNN,Early Seizure Detection with an Energy-Efficient Convolutional Neural Network on an Implantable Microcontroller,context (already cited)
+A,Ehrens,2014,EMBC,Instability detector of a fragile neural network: Application to seizure detection in epilepsy,exclude
+A,Reddy,2026,ESIC,Eliminating Redundancy in EEG Seizure Models Through Precision-Aware CNN Compression,full-text (new; same group as arXiv 2509.05190)
+A,Chen,2011,BioCAS,A hardware implementation of real-time epileptic seizure detector on FPGA,uncertain (fixed-point hardware; check learned model)
+A,Lee,2025,IEEE Access,Reconfigurable and Scalable Artificial Intelligence Acceleration Hardware Architecture With RISC-V CNN Coprocessor for Real-Time Seizure Detection,full-text
+A,Davila-Montero,2018,BioCAS,Early Detection of Epileptic Activity on EEG Signals using Phase-Preserving Quantization Method,exclude (input quantization; no learned model compression)
+A,Qiu,2023,IEEE JBHI,LightSeizureNet: A Lightweight Deep Learning Model for Real-Time Epileptic Seizure Detection,include (already cited)
+A,Gupta,2026,GCON,EEG Seizure Detection Using a Lightweight TCN-Self-Attention Network with Adaptive Token Pooling,full-text
+A,Palash,2025,CCE,Fall Detection System for Seizure Patients,exclude (not EEG)
+A,Martinez,2025,EMBC,Automated and Expert-Level Identification of Interictal Epileptiform Discharges with AI-Powered methods,exclude (interictal)
+A,Chiranjeevi,2026,RMKMATE,Epileptic Seizure Detection on Resource Constrained Edge Devices Using Multi-Scale Temporal Convolutional Networks,full-text
+A,Sayeed,2018,iSES,A Robust and Fast Seizure Detector for IoT Edge,uncertain
+A,Birajdar,2025,ICCCBEA,Smart Epilepsy Monitoring System Using Iot Sensors and Ml Algorithms,exclude
+A,Vasuki,2026,ICMCSI,A Smart and Reliable Wearable Design for Seizure Detection,exclude
+A,Sun,2026,IEEE JBHI (early access),A 6G-Enabled Hierarchical Contrastive Learning Framework for Multi-Scale Medical Time Series Analysis,exclude
+A,Bhuvaneswari,2020,ICISS,An Automatic System for Detection & Suppression of Epileptic Seizure,exclude
+A,Akhila,2026,ADSSSC,CareLink - An IoT-Based Smart Platform for Seamless Epilepsy Monitoring,exclude
+A,Gouravajhala,2012,NEBEC,A multi-modality sensor platform approach to detect epileptic seizure activity,exclude
+A,Uppada,2026,ICHI,A Trustworthy AI Hardware Architecture for Real-Time Seizure Detection and Resilient IoMT Intervention,full-text
+A,Pang,2026,ICASSP,Discrete State-Space Embedded Diffusion Model for Epileptic EEG Data Augmentation,exclude
+A,Qian,2024,IEEE IoT J,MCU-Enabled Epileptic Seizure Detection System With Compressed Learning,full-text
+A,Zanghieri,2021,SAS,Low-Latency Detection of Epileptic Seizures from iEEG with Temporal Convolutional Networks on a Low-Power Parallel MCU,full-text
+A,Hernández Martinez,2025,MHTC,Development of a Portable IoT-Based Sensor for Seizure Motion Detection,exclude (not EEG)
+A,Ingolfsson,2024,IEEE TBCAS,BrainFuseNet: Enhancing Wearable Seizure Detection Through EEG-PPG-Accelerometer Sensor Fusion and Efficient Edge Deployment,exclude-checked (audit: no compression)
+A,Nguyen,2025,IEEE TETC,Low-Power Real-Time Seizure Monitoring Using AI-Assisted Sonification of Neonatal EEG,full-text
+A,Li,2022,IEEE TBCAS,Seizure Detection and Prediction by Parallel Memristive Convolutional Neural Networks,include (already cited)
+A,Saleheen,2010,BMEI,An efficient embedded hardware for high accuracy detection of epileptic seizures,uncertain
+A,Pan,2022,RASSE,A Programmable CNN Accelerator with RISC-V Core in Real-Time Wearable Application,full-text
+A,Muneeb,2022,ISCAS,A 2.7uJ/classification Machine-Learning based Approximate Computing Seizure Detection SoC,uncertain (approximate computing)
+A,Ahmadi-Farsani,2021,MeMeA,A Real-Time DSP-Based Biohybrid MEA System for Seizure Detection In Vitro,exclude (in vitro)
+A,Sivamani,2026,ICAISS,Energy-Autonomous Neuromorphic Seizure Detection: Implementing Dynamic Hyperdimensional Computing on RISC-V BL616 Microcontrollers,uncertain (HDC by design)
+A,Banka,2025,ICOSEC,A Novel Method for Neuro Guard - Intelligent Seizure Alert Device,exclude
+A,Abdelhalim,2012,ESSCIRC,64-Channel UWB wireless neural vector analyzer and phase synchrony-triggered stimulator SoC,exclude
+A,Bisasky,2012,ISCAS,A many-core platform implemented for multi-channel seizure detection,uncertain
+A,Busia,2022,BioCAS,EEGformer: Transformer-Based Epilepsy Detection on Raw EEG Traces for Low-Channel-Count Wearable Continuous Monitoring Devices,include (already cited)
+A,Sridhara,2011,ASP-DAC,Ultra-low power microcontrollers for portable wearable and implantable medical electronics,exclude
+A,Burrello,2021,IEEE JBHI,An Ensemble of Hyperdimensional Classifiers: Hardware-Friendly Short-Latency Seizure Detection With Automatic iEEG Electrode Selection,uncertain (HDC by design)
+A,Hsieh,2023,IEEE JSSC,A 96.2-nJ/class Neural Signal Processor With Adaptable Intelligence for Seizure Prediction,exclude (prediction)
+A,Kaur,2019,WITCON ECE,Comparison of Machine Learning Approach in Smart Wearables,exclude
+A,Dabbaghian,2024,CICC,Modular Flexible 80-dB-DR Artifact-Resilient EEG Headset with Distributed Pulse-Based Feature Extraction and Multiplier-Less Neuromorphic Boosted Seizure Classifier,uncertain
+A,Yue,2026,CACML,A Hybrid Compressed Lightweight Convolutional Neural Network for Epileptic Seizure Detection,full-text
+A,Lee,2021,IEEE TBCAS,RISC-V CNN Coprocessor for Real-Time Epilepsy Detection in Wearable Application,include (already cited)
+A,Abdelhalim,2013,IEEE JSSC,64-Channel UWB Wireless Neural Vector Analyzer SOC With a Closed-Loop Phase Synchrony-Triggered Neurostimulator,exclude
+A,Wang,2025,MWSCAS,Analog-to-Time-Conversion Assisted Low-Power Inferencing for Epileptic Seizures,uncertain
+A,Heller,2019,ICECS,Microwatt power hardware implementation of machine learning algorithms on MSP430 microcontrollers,full-text
+A,He,2024,BIBM,On-Device Learning with Raspberry Pi for GCN-Based Epilepsy EEG Classification,exclude (no compression)
+A,Choudhary,2025,APCCAS,A 16-Channel TDM Spectral Feature Extraction Using IIR Filter for Closed-Loop Neuromodulation,exclude (feature extraction only)
+A,Premnath,2026,ICICI,Hybrid CNN-BiLSTM Model for Real-Time Detection of Epileptic Seizures Using Wearable EEG Devices,full-text
+A,Miao,2025,CACML,Hybrid compressed lightweight epilepsy detection network based on greedy strategy,full-text
+A,Heller,2018,EMBC,Hardware Implementation of a Performance and Energy-optimized Convolutional Neural Network for Seizure Detection,context (already cited)
+A,Muneeb,2023,BioCAS,A 9.5ms-Latency 6.2uJ/Inference Spiking CNN for Patient-Specific Seizure Detection,uncertain (spiking)
+A,Muneeb,2024,BioCAS,Customized Development and Hardware Optimization of a Fully-Spiking SNN for EEG-Based Seizure Detection,uncertain (spiking)
+A,Vipani,2017,CALCON,Identification of epileptic seizures using Hilbert transform and learning vector quantization based classifier,exclude (LVQ is a classifier not compression)
+A,Slutzky,2000,EMBC,Modification of epileptiform bursting using chaos control,exclude
+A,Gautham,2024,ICTEST,Design and Development of a Low-Cost IoT-Enabled Smart Wearable Device for Real-Time Monitoring of Epilepsy Seizures,exclude
+A,Wu,2018,IEEE TNSRE,A New Unsupervised Detector of High-Frequency Oscillations in Accurate Localization of Epileptic Seizure Onset Zones,exclude (HFO)
+A,Chahid,2020,IEEE JBHI,QuPWM: Feature Extraction Method for Epileptic Spike Classification,exclude (spikes)
+A,Naser,2023,AICCIT,EEG and Fractal Dimension for Epileptic Seizures Detection,exclude
+A,Yang,2015,IEEE TBCAS,An 81.6 uW FastICA Processor for Epileptic Seizure Detection,exclude (no learned classifier compression)
+A,Romaine,2022,IEEE Access,Digital Fixed-Point Low Powered Area Efficient Function Estimation for Implantable Devices,exclude
+A,Purushotham Reddy,2026,NMITCON,Edge-Enabled Epileptic Seizure Detection Using a Hybrid CNN-BiLSTM Framework on a Resource-Constrained Jetson Nano,full-text
+A,Hamooni,2018,IEEE BigData,DisPatch: Distributed Pattern Matching over Streaming Time Series,exclude
+A,Chávez Cerda,2024,MeMeA,Proof-of-Concept of Respiration-Triggered Vagus Nerve Stimulation to Treat Epilepsy,exclude
+A,(front matter),2007,ICSPC,[Front cover],exclude
+A,(front matter),2011,ICCSCE,[Front cover],exclude
+A,(front matter),2015,IBSS,Table of contents,exclude
+B,(several),2023,IEEE Sensors Letters,Downsampling of EEG Signals for Deep Learning-Based Epilepsy Detection,context (input reduction)
+B,(several),2024,BioCAS,Neural Decision Tree for Bio-TinyML,uncertain
+B,(several),2024,BHI,Modelling Individual Experts in Neonatal Seizure Detection Algorithm Development,exclude
+B,(several),2019,ICCCI,"Classification of normal, focal, and generalized EEG signals using EMD and ANN",exclude
+B,(several),2018,HPCS,Compressed Sensing Based Seizure Detection for an Ultra Low Power Multi-core Architecture,exclude (signal compression)
+B,(several),2020,ICECS,Closed-Loop Neural Interfaces with Embedded Machine Learning,context (also arXiv 2010.09457)
+B,(several),2020,IEEE TBCAS,ResOT: Resource-Efficient Oblique Trees for Neural Signal Classification,uncertain (also arXiv 2006.07900)
+B,(several),2025,PRIME,iEEG Seizure Detection with a Sparse Hyperdimensional Computing Accelerator,uncertain (also arXiv 2511.05503)
+B,(several),2020,NSS/MIC,Deep Learning PET Epilepsy Detection with a Novel Symmetric Loss Convolutional Autoencoder,exclude (PET)
+B,(several),2012,EMBC,Spatiotemporal compression for efficient storage and transmission of high-resolution electrocorticography data,exclude (signal compression)
+B,(several),2025,IEEE JBHI (early access),DistilCLIP-EEG: Enhancing Epileptic Seizure Detection Through Multi-modal Learning and Knowledge Distillation,full-text
+B,(several),2023,ICCCNT,EEG Data reduction with Epileptic Seizure Detection based machine learning in IoMT Networks,exclude (data reduction)
+B,(several),2025,ICSP,A Novel Frame Funnel-Shaped CNN with SE Block for Epilepsy Detection in EEG Signals,exclude
+B,(several),2024,BSN,A Platform-Agnostic Physiological Signal Compression Approach for Resource-Constrained Computational Headwear,exclude (signal compression)
+B,(several),2015,IEEE TVLSI,Signal Processing With Direct Computations on Compressively Sensed Data,exclude (signal compression)
+B,(several),2016,IEEE TC,Compressed Signal Processing on Nyquist-Sampled Signals,exclude (signal compression)
+B,Busia,2024,IEEE TBCAS,Reducing False Alarms in Wearable Seizure Detection With EEGformer: A Compact Transformer Model for MCUs,include (already cited)

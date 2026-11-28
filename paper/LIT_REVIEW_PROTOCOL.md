@@ -22,7 +22,7 @@ Exclude: seizure prediction only; non-EEG modalities only (accelerometry, ECG, E
 |---|---|---|
 | PubMed | Q1: `(seizure detection) AND (quantization OR quantized OR "fixed-point" OR "8-bit" OR pruning OR "model compression")` | run 2026-11-24: 34 records |
 | PubMed | Q2: `(seizure detection) AND (microcontroller OR "edge computing" OR "low-power" OR "on-device") AND (neural network OR deep learning)` | run 2026-11-24: 32 records |
-| IEEE Xplore | same concepts, adapted to its syntax (seizure AND detection) AND (quantiz* OR "fixed-point" OR int8 OR "8-bit" OR pruning OR compression OR microcontroller OR MCU OR "edge") | **to run** (manual; most of this literature is in IEEE venues: TBioCAS, BioCAS, ISCAS, EMBC, JSSC) |
+| IEEE Xplore (command search, Abstract field) | A: `("Abstract":seizure AND "Abstract":detection) AND ("Abstract":quantiz* OR "Abstract":"fixed-point" OR "Abstract":int8 OR "Abstract":"8-bit" OR "Abstract":pruning OR "Abstract":microcontroller)`; B: `("Abstract":seizure AND "Abstract":detection) AND ("Abstract":"model compression" OR "Abstract":compressed OR "Abstract":"knowledge distillation" OR "Abstract":"quantization-aware" OR "Abstract":MCU OR "Abstract":TinyML) AND ("Abstract":neural OR "Abstract":deep OR "Abstract":network)` | run 2026-11-28: A 78 records, B 26 records (9 also in A), 95 unique (`lit_review/ieee_2026-11-28.csv`, with title-screening decisions) |
 | ACM Digital Library | same | **to run** |
 | arXiv (all categories, via the arXiv API, abstract field) | A: `abs:seizure AND abs:detection AND (abs:quantization OR abs:quantized OR abs:fixed-point OR abs:microcontroller OR abs:pruning OR abs:int8 OR abs:8-bit)`; B: `abs:seizure AND abs:detection AND (abs:low-power OR abs:wearable OR abs:edge) AND (abs:neural OR abs:deep)` | run 2026-11-28: A 10 records, B 34 records, 37 unique (`lit_review/arxiv_2026-11-28.csv`, with title-screening decisions) |
 | Google Scholar | forward citations of EpiDeNet, EEGformer, Ahlawat, SzCORE; backward snowballing from included studies | **to run** |
@@ -65,6 +65,10 @@ Preliminary observation (to be confirmed by full-text screening, not to be cited
 ## Search log, 2026-11-28 (arXiv)
 
 37 unique records. Title screening (one reviewer): 8 include (7 already in the audit, 1 new: Baghersalimi et al. 2022, knowledge distillation for low-power wearables), 7 for full-text screening, 6 uncertain (low precision by design: spiking, hyperdimensional, tree, photonic; criterion 3 still to decide), 5 context only, 11 excluded. IEEE Xplore and ACM still to run (both need the database interfaces; the protocol's strings are fixed above).
+
+## Search log, 2026-11-28 (IEEE Xplore)
+
+95 unique records. Title screening (one reviewer): 6 already included, 20 for full-text screening (new candidates include Majhi et al. 2026, quantized TinyML inference; Reddy et al. 2026, precision-aware CNN compression; Qian et al. 2024, MCU detection with compressed learning; Zanghieri et al. 2021, TCN on a low-power MCU; Miao et al. 2025 and Yue et al. 2026, compressed lightweight CNNs; DistilCLIP-EEG 2025, knowledge distillation), 16 uncertain (low precision by design: spiking, hyperdimensional, trees, approximate computing; criterion 3 still to decide), 4 context, 49 excluded (one, BrainFuseNet, already checked in full text). ACM Digital Library: blocked by a bot check in the automated browser on 2026-11-28; to be run by hand with the same string.
 
 ## Citation verification for the paper (2026-11-28)
 
