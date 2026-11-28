@@ -1,0 +1,11 @@
+[2026-11-27T12:32:06Z] run at commit 9ab65fb9a97f1ac1e11fdc59f29d9579fefcdd79
+[2026-11-27T12:32:06Z] signal cache (temporal4, all CHB-MIT records; fast when already built)
+683 records cached
+[2026-11-27T12:32:07Z] 1/4 fidelity check C: chb01-08, seeds 0 1 2
+[2026-11-27T12:50:19Z] runs/eegformer_check: this attempt 144 ok, 0 FAILED, 0 GPU memory warning line(s); 144 of 144 jobs done
+[2026-11-27T12:50:19Z] check C report written: runs/eegformer_check/fidelity_check_c.md (whatever it shows, the confirmatory run goes ahead, as registered)
+[2026-11-27T12:50:19Z] 2/4 confirmatory run: 24 patients, seeds 0 1 2 3 4
+[2026-11-28T12:43:42Z] runs/stage4_eegformer: this attempt 810 ok, 0 FAILED, 0 GPU memory warning line(s); 810 of 810 jobs done
+[2026-11-28T12:43:42Z] 3/4 W4A8 and FP16 from the saved weights
+[2026-11-28T17:47:43Z] 4/4 analyses
+[2026-11-28T17:47:59Z] done. Reports: runs/eegformer_check/fidelity_check_c.md, runs/stage4_eegformer/summary.md, runs/stage4_eegformer/stats.md, runs/stage4_eegformer/caps.md, runs/stage4_eegformer_bitwidths/excess.md, runs/stage4_eegformer_bitwidths/caps.md
