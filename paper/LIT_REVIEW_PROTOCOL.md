@@ -24,7 +24,7 @@ Exclude: seizure prediction only; non-EEG modalities only (accelerometry, ECG, E
 | PubMed | Q2: `(seizure detection) AND (microcontroller OR "edge computing" OR "low-power" OR "on-device") AND (neural network OR deep learning)` | run 2026-11-24: 32 records |
 | IEEE Xplore | same concepts, adapted to its syntax (seizure AND detection) AND (quantiz* OR "fixed-point" OR int8 OR "8-bit" OR pruning OR compression OR microcontroller OR MCU OR "edge") | **to run** (manual; most of this literature is in IEEE venues: TBioCAS, BioCAS, ISCAS, EMBC, JSSC) |
 | ACM Digital Library | same | **to run** |
-| arXiv (eess.SP, cs.LG) | same | **to run** |
+| arXiv (all categories, via the arXiv API, abstract field) | A: `abs:seizure AND abs:detection AND (abs:quantization OR abs:quantized OR abs:fixed-point OR abs:microcontroller OR abs:pruning OR abs:int8 OR abs:8-bit)`; B: `abs:seizure AND abs:detection AND (abs:low-power OR abs:wearable OR abs:edge) AND (abs:neural OR abs:deep)` | run 2026-11-28: A 10 records, B 34 records, 37 unique (`lit_review/arxiv_2026-11-28.csv`, with title-screening decisions) |
 | Google Scholar | forward citations of EpiDeNet, EEGformer, Ahlawat, SzCORE; backward snowballing from included studies | **to run** |
 
 PubMed is not where most of this literature sits, so the PubMed results below are a floor, not the review.
@@ -61,6 +61,14 @@ Preliminary observation (to be confirmed by full-text screening, not to be cited
 - Dec 1-12: IEEE Xplore, ACM, arXiv searches; title/abstract screening; full-text screening of PubMed candidates.
 - Dec 13-31: snowballing; extraction table; PRISMA flow diagram.
 - January: Related Work section drafted from the extraction table.
+
+## Search log, 2026-11-28 (arXiv)
+
+37 unique records. Title screening (one reviewer): 8 include (7 already in the audit, 1 new: Baghersalimi et al. 2022, knowledge distillation for low-power wearables), 7 for full-text screening, 6 uncertain (low precision by design: spiking, hyperdimensional, tree, photonic; criterion 3 still to decide), 5 context only, 11 excluded. IEEE Xplore and ACM still to run (both need the database interfaces; the protocol's strings are fixed above).
+
+## Citation verification for the paper (2026-11-28)
+
+Every reference in `paper/mlhc/references.bib` was checked against PubMed (PMID and DOI), the arXiv listing, or the publisher's or proceedings page: title, authors, year and venue, and the claim the paper cites it for. The log is `lit_review/citations_verified.csv`. One discrepancy found and resolved: the 2022 BioCAS EEGformer paper is listed with different author sets by two repositories; IEEE Xplore (document 9948637) gives Busia, Cossettini, Ingolfsson, Benatti, Burrello, Scherer, Scrugli, Meloni and Benini.
 
 ## Changes to this protocol
 

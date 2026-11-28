@@ -1,0 +1,62 @@
+key,year,title,verified_against,cited_for
+liu2021edge,2021,Edge deep learning for neural implants: a case study of seizure detection and prediction,PubMed 33794507,8-bit fixed point on an MCU; event FP/h for the compressed model only
+bahr2021riscv,2021,Epileptic Seizure Detection on an Ultra-Low-Power Embedded RISC-V Processor Using a Convolutional Neural Network,PubMed 34201480,16-bit fixed point on GAP8; sensitivity drop 90% to 85% after deployment; FP/h counted in windows
+busia2022eegformer,2022,EEGformer: Transformer-Based Epilepsy Detection on Raw EEG Traces for Low-Channel-Count Wearable Continuous Monitoring Devices,IEEE Xplore 9948637 (authors resolved there),"original EEGformer; 73% of seizures, 15.2 s latency"
+busia2024eegformer,2024,Reducing False Alarms in Wearable Seizure Detection With EEGformer: A Compact Transformer Model for MCUs,PubMed 38261487,"EEGformer, Table I architecture; 32/44 seizures, 0.15 FP/h on CHB-MIT; INT8 on MCUs"
+li2022memristive,2022,Seizure Detection and Prediction by Parallel Memristive Convolutional Neural Networks,PubMed 35737626,QAT for low-resolution crossbars; accuracy only
+zheng2023kd,2023,Knowledge Distillation with Graph Neural Networks for Epileptic Seizure Detection,arXiv 2304.06038; ECML PKDD 2023 (DBLP),knowledge distillation to fewer channels; F1/AUROC
+ingolfsson2023epidenet,2023,EpiDeNet: An Energy-Efficient Approach to Seizure Detection for Embedded Systems,arXiv 2309.07135; BioCAS 2023 (ETH research collection),EpiDeNet; SSWCE loss; INT8 on Cortex-M and GAP; FP/h counted in windows
+reisinger2025preprocessing,2025,The impact of EEG preprocessing parameters on ultra-low-power seizure detection,PubMed 40586847,"INT8 CNN on an MCU with SzCORE event metrics, compressed model only; lower bit resolution lowers sensitivity"
+harshit2025pruning,2025,Accuracy-Constrained CNN Pruning for Efficient and Reliable EEG-Based Seizure Detection,arXiv 2509.05190 (arXiv API),structured pruning; accuracy and F1
+hizem2025tinyml,2025,Sustainable E-Health: Energy-Efficient Tiny AI for Epileptic Seizure Detection via EEG,PMC12336407; DOI 10.1177/11795972241283101,TinyML deployment; accuracy 'almost unchanged'
+shayesteroodi2026reducing,2026,Reducing the Complexity of Deep Learning Models for EEG Analysis on Wearable Devices,arXiv 2606.12742 (arXiv API),8-bit and 4-bit (LQ-Net) quantization; AUROC/F1
+tegon2026femba,2026,"FEMBA on the Edge: Physiologically-Aware Pre-Training, Quantization, and Deployment",arXiv 2603.26716,QAT to 2-bit weights of an EEG foundation model; AUROC/accuracy
+ahlawat2026efficient,2026,"Efficient EEG Seizure Detection Using INT8 Quantization, Channel Pruning, and Spiking Neural Networks",arXiv 2607.16296,"INT8 PTQ/QAT, channel pruning; window AUROC; the confirmatory detector"
+truong2018integer,2018,Integer Convolutional Neural Network for Seizure Detection,"DOI 10.1109/JETCAS.2018.2842761 (Unpaywall, Univ. Melbourne record)",integer CNN for seizure detection
+hugle2018early,2018,Early Seizure Detection with an Energy-Efficient Convolutional Neural Network on an Implantable Microcontroller,arXiv 1806.04549; IJCNN 2018 (Crossref),uncompressed CNN on an MCU reporting latency and false detections
+heller2018hardware,2018,Hardware Implementation of a Performance and Energy-optimized Convolutional Neural Network for Seizure Detection,PubMed 30440858,"uW CNN on an MCU; 20.7 fp/h, 3.4 s delay"
+lee2021riscv,2021,RISC-V CNN Coprocessor for Real-Time Epilepsy Detection in Wearable Application,PubMed 34181550,fixed-point CNN coprocessor; accuracy 97.8% float vs 93.5% fixed point
+lee2025rvdlaha,2025,RVDLAHA: An RISC-V DLA Hardware Architecture for On-Device Real-Time Seizure Detection and Personalization in Wearable Applications,PubMed 39137083,16-bit fixed point vs float accuracy (99.5% vs 99.3%)
+kalousios2025rf,2025,Memory optimized random forest classifier for EEG seizure detection in implantable monitoring and closed-loop neurostimulation devices,PubMed 40354815,INT8 vs FP32 random forests on an MCU; false stimulations per hour
+qiu2023lightseizurenet,2023,LightSeizureNet: A Lightweight Deep Learning Model for Real-Time Epileptic Seizure Detection,PubMed 36417737,kernel-wise pruning; window accuracy
+aghazadeh2020cs,2020,Scalable and energy efficient seizure detection based on direct use of compressively-sensed EEG data on an ultra low power multi-core architecture,PubMed 33011647,"compressively sensed EEG on an ultra-low-power SoC (signal, not model, compression)"
+baghersalimi2022kd,2022,Many-to-One Knowledge Distillation of Real-Time Epileptic Seizure Detection for Low-Power Wearable Internet of Things Systems,arXiv 2208.00885 (arXiv API),many-to-one knowledge distillation for low-power wearables
+werner2024energy,2024,Energy-Efficient Seizure Detection Suitable for low-power Applications,arXiv 2406.16948 (arXiv API),energy-efficient seizure detection for low-power applications
+stiehl2026btE,2026,Low-Density EEG for Seizure Detection: Evaluating CNN-RNN Architectures on a Behind-the-Ear Montage Setup,arXiv 2606.11970 (arXiv API),behind-the-ear montage seizure detection
+johny2026gains,2026,Large Reported CHB-MIT Adaptation Gains Disappear with Pretrained Encoders and Matched Probes,arXiv 2611.26929 (arXiv API),reported CHB-MIT gains disappear under matched evaluation
+goldberger2000physionet,2000,"PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals",PubMed 10851218,PhysioNet (CHB-MIT host)
+shoeb2010application,2010,Application of Machine Learning To Epileptic Seizure Detection,ICML 2010 proceedings (mlanthology); PDF on PhysioNet,CHB-MIT; patient-specific detection
+detti2020siena,2020,EEG Synchronization Analysis for Seizure Prediction: A Study on Data of Noninvasive Recordings,MDPI Processes 8(7):846,"Siena Scalp EEG database (14 patients, 512 Hz)"
+bhagubai2025seizeit2,2025,SeizeIT2: Wearable Dataset Of Patients With Focal Epilepsy,PubMed 40664714,"SeizeIT2: 125 patients, >11,000 h, 883 focal seizures, behind-the-ear EEG"
+shah2018tusz,2018,The Temple University Hospital Seizure Detection Corpus,PubMed 30487743,TUSZ corpus
+dan2024szcore,2025,SzCORE: Seizure Community Open-Source Research Evaluation framework for the validation of electroencephalography-based automated seizure detection algorithms,PubMed 39292446,SzCORE event scoring and validation standard
+samanos2025benchmark,2025,Benchmark of EEG-based seizure detection algorithms with SzCORE,PubMed 41336388,re-implementations under SzCORE diverge from reported performance; low precision
+ziyabari2017metrics,2017,Objective evaluation metrics for automatic classification of EEG events,arXiv 1712.10107,event-level metrics for EEG (TAES)
+beniczky2021guideline,2021,Automated seizure detection using wearable devices: A clinical practice guideline of the International League Against Epilepsy and the International Federation of Clinical Neurophysiology,PubMed 33666944,ILAE-IFCN guideline on wearable seizure detection
+ryvlin2013mortemus,2013,Incidence and mechanisms of cardiorespiratory arrests in epilepsy monitoring units (MORTEMUS): a retrospective study,PubMed 24012372,SUDEP follows GTCS within minutes
+langan2005sudep,2005,Case-control study of SUDEP,PubMed 15824334,nocturnal supervision protects against SUDEP
+lamberts2012nocturnal,2012,Sudden unexpected death in epilepsy: people with nocturnal seizures may be at highest risk,PubMed 22192074,SUDEP mostly sleep-related and unwitnessed
+gainzalein2018jama,2018,Association of Time to Treatment With Short-term Outcomes for Pediatric Patients With Refractory Convulsive Status Epilepticus,PubMed 29356811,treatment delay worsens outcomes in refractory status epilepticus
+gainzalein2019timing,2019,Timing in the treatment of status epilepticus: From basics to the clinic,PubMed 29884518,time-sensitive treatment of status epilepticus
+sanchez2018delays,2018,Factors associated with treatment delays in pediatric refractory convulsive status epilepticus,PubMed 29643084,factors in treatment delays
+elger2018underreporting,2018,Diagnostic challenges in epilepsy: seizure under-reporting and seizure detection,PubMed 29452687,patients document fewer than half their seizures
+vandevel2016users,2016,Automated non-EEG based seizure detection: Do users have a say?,PubMed 27454332,users accept about one false alarm per seizure
+jacob2018quantization,2018,Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference,CVF open access; arXiv 1712.05877,integer-only 8-bit inference
+krishnamoorthi2018whitepaper,2018,Quantizing deep convolutional networks for efficient inference: A whitepaper,arXiv 1806.08342,8-bit PTQ within about 2% of float; QAT
+nagel2021whitepaper,2021,A White Paper on Neural Network Quantization,arXiv 2106.08295,PTQ usually enough at 8 bits; QAT for lower
+gholami2021survey,2022,A Survey of Quantization Methods for Efficient Neural Network Inference,"arXiv 2103.13630 (book chapter, Low-Power Computer Vision)",quantization survey
+hooker2019forget,2019,What Do Compressed Deep Neural Networks Forget?,arXiv 1911.05248,compression preserves top-line accuracy but changes behaviour on a subset
+lin2020mcunet,2020,MCUNet: Tiny Deep Learning on IoT Devices,NeurIPS 2020 proceedings; arXiv 2007.10319,deep learning on microcontrollers
+banbury2021mlperftiny,2021,MLPerf Tiny Benchmark,NeurIPS 2021 Datasets and Benchmarks; arXiv 2106.07597,"TinyML benchmark (accuracy, latency, energy)"
+efron1993bootstrap,1993,An Introduction to the Bootstrap,Routledge listing; library catalogue (Chapman & Hall 1993),bootstrap
+schuirmann1987tost,1987,A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability,PubMed 3450848,two one-sided tests for equivalence
+lakens2017equivalence,2017,"Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses",PubMed 28736600,equivalence testing to support absence of a meaningful effect
+seabold2010statsmodels,2010,Statsmodels: Econometric and Statistical Modeling with Python,SciPy 2010 proceedings,mixed-effects model software
+vickers2006dca,2006,Decision curve analysis: a novel method for evaluating prediction models,PubMed 17099194,decision curves weigh false positives against false negatives
+nosek2018prereg,2018,The preregistration revolution,PubMed 29531091,preregistration separates prediction from postdiction
+pineau2021reproducibility,2021,Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program),JMLR 22(164),ML reproducibility program
+gundersen2018reproducibility,2018,State of the Art: Reproducibility in Artificial Intelligence,AAAI-18 proceedings; DOI 10.1609/aaai.v32i1.11503,AI papers document 20-30% of reproducibility variables
+kapoor2023leakage,2023,Leakage and the reproducibility crisis in machine-learning-based science,PubMed 37720327,leakage and reproducibility failures in ML-based science
+varoquaux2022failures,2022,Machine learning for medical imaging: methodological failures and recommendations for the future,PubMed 35413988,methodological failures in medical ML evaluation
+collins2024tripodai,2024,TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods,PubMed 38626948,reporting guidance for ML prediction models
+page2021prisma,2021,The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,PubMed 33782057,PRISMA 2020 for the review

@@ -1,0 +1,265 @@
+% MLHC 2027 draft. Format: MLHC's Research Track is archival in PMLR and has used the JMLR
+% class with the MLHC proceedings option in past years (10-15 pages of main text, references
+% and appendices excluded; double-blind; sections on generalizable insights, data and code
+% availability, and IRB). The 2027 call (submissions open 2027-04-16, ETH Zurich, Aug 11-13)
+% is not yet published: re-check the template, page limit and required sections when it is.
+% Compile on Overleaf with jmlr.cls (pdflatex + bibtex). Not compiled locally.
+\documentclass[pmlr]{jmlr}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\jmlrvolume{}
+\jmlryear{2027}
+\jmlrworkshop{Machine Learning for Healthcare}
+\jmlrproceedings{MLHC}{Machine Learning for Healthcare}
+
+\title[Does Compressing a Seizure Detector Change When It Alarms?]{Does Compressing a Seizure Detector Change When It Alarms?\\A Pre-Registered Test of Quantization at the Event Level}
+
+\author{\Name{Anonymous Authors} \Email{anonymous@example.org}\\\addr Anonymous Institution}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Wearable seizure detectors must run on microcontrollers, so their neural networks are compressed, usually to 8-bit integers (INT8). Compressed detectors are certified with window-level metrics that ignore time order and cannot show whether compression changes when a detector alarms. In a structured review of compressed seizure detectors, none compared event-level false alarms or detection latency before and after compression. We pre-registered a test of whether quantization moves a detector along its false-alarm/latency trade-off, measured as excess latency: how much later the compressed model must alarm to match the original model's false-alarm rate, judged against the variation between training seeds. We applied it to three detector families (two convolutional networks and a compact transformer) reimplemented from their papers, on CHB-MIT (patient-specific, 24 patients, up to 690 models per detector), with a replication on Siena \todo{and on SeizeIT2, a wearable behind-the-ear dataset}. In the confirmatory test, INT8 excess latency was $-0.13$~s (95\% CI $-0.30$ to $0.00$): the hypothesis that INT8 shifts the trade-off was not supported, and post hoc the effect was equivalent to zero within $\pm2$~s for all three detectors. Simulated 4-bit quantization delayed alarms by 16--21~s or stopped detectors from reaching their false-alarm rate at all, while the same models' window AUROC fell by only 0.10--0.14. Two practical findings generalize beyond seizures: INT8 is safe only if the decision threshold is re-chosen after quantization (reusing the full-precision threshold raised one detector's excess latency from 0.25 to 3.4~s), and published false-alarm rates are not comparable, because the same model's ``false positives per hour'' differ up to 21-fold between window and event counting, and six of eight checks of our reimplementations against their papers failed on false alarms, never on detection.
+\end{abstract}
+
+\paragraph*{Data and Code Availability}
+All data are public: CHB-MIT \citep{shoeb2010application} on PhysioNet \citep{goldberger2000physionet}, the Siena Scalp EEG database \citep{detti2020siena}, and SeizeIT2 \citep{bhagubai2025seizeit2} on OpenNeuro. Code, the pre-registration and its updates, every job summary and the analysis outputs are in an anonymized repository \todo{anonymized link}; the registration is on OSF \todo{anonymized OSF link}.
+
+\paragraph*{Institutional Review Board (IRB)}
+This study uses only public, de-identified datasets and did not require IRB approval.
+
+\section{Introduction}
+\label{sec:intro}
+
+A seizure detector worn at home is judged by two numbers a patient or caregiver feels: how often it raises a false alarm, and how quickly it raises a true one. Both matter clinically. Sudden unexpected death in epilepsy typically follows a generalized tonic-clonic seizure within minutes and is mostly unwitnessed and sleep-related \citep{ryvlin2013mortemus,lamberts2012nocturnal}, and nocturnal supervision is protective \citep{langan2005sudep}; in status epilepticus, later treatment is associated with worse outcomes \citep{gainzalein2018jama,gainzalein2019timing,sanchez2018delays}. False alarms, in turn, decide whether a device is worn: users accept on the order of one false alarm per seizure \citep{vandevel2016users}, and the ILAE--IFCN guideline recommends wearable detection only for selected patients, partly because the clinical value of alarms is uncertain \citep{beniczky2021guideline}. Patients also document fewer than half of their seizures \citep{elger2018underreporting}, which is why automated detection is wanted at all.
+
+To run for days on a battery, wearable detectors are compressed, typically by quantizing weights and activations to 8-bit integers \citep{jacob2018quantization,krishnamoorthi2018whitepaper,nagel2021whitepaper}, and deployed on microcontrollers \citep{lin2020mcunet,banbury2021mlperftiny}. The compressed model is then usually certified with window-level metrics: accuracy, sensitivity, specificity or AUROC on fixed-length EEG windows (Table~\ref{tab:review}). Window metrics ignore time order. A detector's alarms come from a sequence of window scores, smoothed over seconds and thresholded; quantization perturbs those scores, and a perturbation that leaves AUROC intact could still shift how long the smoothed score takes to cross the threshold, or how often noise crosses it. Compression is known to preserve top-line accuracy while changing behaviour on a subset of inputs \citep{hooker2019forget}; for a seizure detector, the question is whether it changes \emph{when} the detector alarms.
+
+We asked this as a pre-registered hypothesis (H1): post-training INT8 quantization moves a seizure detector's false-alarm/latency frontier by more than seed-to-seed variation and by at least 2~s. We fixed the endpoint, decision rule and fidelity checks on OSF before each run, and recorded every change and failure in public updates \citep{nosek2018prereg}. Our contributions:
+\begin{itemize}
+\item An event-level endpoint for compression, \emph{excess latency at matched false-alarm rate}, read off the frontier that smoothing traces out, with a null distribution from training seeds (Section~\ref{sec:endpoint}, Figure~\ref{fig:frontier}).
+\item A pre-registered test across three detector families and two (\todo{three}) datasets, over 2,000 trained models and six precisions of each: INT8 does not move the frontier (equivalent to zero within $\pm2$~s); 4-bit does, by 16~s or more, while window AUROC barely registers it (Section~\ref{sec:results}).
+\item Two deployment findings: the decision threshold must be re-chosen after quantization (Section~\ref{sec:threshold}); and event-level false-alarm rates are not comparable across papers or reproducible from text, which we document with three reimplementations (Section~\ref{sec:fpdefs}).
+\end{itemize}
+
+\subsection*{Generalizable Insights about Machine Learning in the Context of Healthcare}
+(1) When a model's output feeds a time-ordered decision (an alarm, an early warning score), compression should be evaluated on the decision's own trade-off curve against the variation between training seeds, not on per-sample metrics; per-sample AUPRC in particular can report harm the decision curve does not show. (2) A quantized model should get its own operating threshold: the full-precision threshold silently moves the operating point. (3) A null result from a pre-registered test becomes informative once paired with an equivalence test and a statement of the smallest effect the design could detect; registered decision rules built on seed-noise bands can be very conservative. (4) Reported false-alarm rates in event detection depend on how a false alarm is counted and on unstated training choices; reimplementations should be checked against the original's operating point, and failures reported.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Compressed seizure detectors.} Table~\ref{tab:review} summarizes the studies that compress a learned seizure detector, from a structured search (PubMed and arXiv; Appendix~\ref{app:review}). Compression methods span fixed-point and INT8 post-training quantization \citep{liu2021edge,bahr2021riscv,ingolfsson2023epidenet,busia2024eegformer,reisinger2025preprocessing,ahlawat2026efficient}, quantization-aware training \citep{busia2022eegformer,li2022memristive,tegon2026femba}, low-bit and learned quantizers \citep{shayesteroodi2026reducing}, integer-only networks \citep{truong2018integer}, pruning \citep{qiu2023lightseizurenet,harshit2025pruning}, and distillation \citep{zheng2023kd,baghersalimi2022kd}. Most certify the compressed model with window or segment metrics, sometimes with an unquantified claim of ``no loss'' \citep{hizem2025tinyml}. Two report event-level false alarms for the compressed model \citep{liu2021edge,reisinger2025preprocessing}, and one of these, using SzCORE event scoring, found that lower input bit resolution lowered sensitivity \citep{reisinger2025preprocessing}; neither compares the same metric for the uncompressed model. Fixed-point accelerators report before/after accuracy \citep{lee2021riscv,lee2025rvdlaha}, and memory-optimized random forests compare INT8 with FP32 by AUROC \citep{kalousios2025rf}. Microcontroller detectors evaluated without a full-precision comparison do report latency and false detections \citep{heller2018hardware,hugle2018early}. None of the studies screened in full text compares event-level false alarms or detection latency before and after compression. Adjacent work reduces cost elsewhere in the pipeline, by compressively sensing the input signal \citep{aghazadeh2020cs} or designing energy-efficient detectors from the start \citep{werner2024energy}, and wearable montages with two behind-the-ear channels are now being evaluated directly \citep{stiehl2026btE,bhagubai2025seizeit2}; large clinical corpora such as TUSZ \citep{shah2018tusz} underlie several of the compressed models above.
+
+\paragraph{Event-level evaluation.} Seizure detection has long been scored by events \citep{shoeb2010application,ziyabari2017metrics}. SzCORE standardizes event scoring and validation \citep{dan2024szcore}, and a benchmark re-implementing published detectors under SzCORE found large gaps between reported and reproduced performance, with low precision throughout \citep{samanos2025benchmark}; reported gains on CHB-MIT can also vanish under matched evaluation \citep{johny2026gains}. These concerns echo reproducibility work in machine learning \citep{gundersen2018reproducibility,pineau2021reproducibility,kapoor2023leakage} and medical ML \citep{varoquaux2022failures,collins2024tripodai}.
+
+\paragraph{Decision-aware evaluation.} Weighing false positives against false negatives at the decision level is standard in clinical prediction \citep{vickers2006dca}; equivalence tests support claims of no meaningful effect \citep{schuirmann1987tost,lakens2017equivalence}. We apply both to compression.
+
+\begin{table*}[t]
+\caption{Compressed seizure detectors and what certifies the compressed model (from the structured review; full extraction in the repository). ``Event FA'': event-level false alarms reported for the compressed model; ``before/after'': the same event metric reported for the uncompressed model too.}
+\label{tab:review}
+\centering\small
+\begin{tabular}{llllcc}
+\toprule
+Study & Compression & Data & Certifying metric & Event FA & Before/after \\
+\midrule
+\citet{liu2021edge} & 8-bit fixed point & CHB-MIT & segment accuracy & yes & no \\
+\citet{bahr2021riscv} & 16-bit fixed point & CHB-MIT & sensitivity & no & no \\
+\citet{busia2022eegformer} & 8-bit QAT & CHB-MIT & not separate & unclear & no \\
+\citet{li2022memristive} & QAT (crossbars) & Bonn & accuracy & no & no \\
+\citet{zheng2023kd} & distillation & TUSZ & F1, AUROC & no & no \\
+\citet{ingolfsson2023epidenet} & INT8 & CHB-MIT & sens./spec. & no & no \\
+\citet{busia2024eegformer} & INT8 & CHB-MIT & ``no drop (not shown)'' & unclear & no \\
+\citet{reisinger2025preprocessing} & INT8 & 145 patients & SzCORE events & yes & no \\
+\citet{harshit2025pruning} & pruning & segments & accuracy, F1 & no & no \\
+\citet{hizem2025tinyml} & TFLite deployment & Bonn & ``almost unchanged'' & no & no \\
+\citet{shayesteroodi2026reducing} & 8/4-bit, LQ-Net & TUSZ & AUROC, F1 & no & no \\
+\citet{tegon2026femba} & 2-bit QAT & TUH & AUROC, accuracy & no & no \\
+\citet{ahlawat2026efficient} & INT8 PTQ/QAT & CHB-MIT & window AUROC & no & no \\
+\midrule
+This work & INT8, 8/6/4-bit, QAT, W4A8 & CHB-MIT, Siena\todo{, SeizeIT2} & excess latency & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Methods}
+\label{sec:methods}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_design.pdf}
+\caption{Study design. Every trained FP32 model is quantized into five other precisions from the same weights; each precision gets its own decision threshold and is scored as events at every smoothing width, so the comparison is paired within a model.}
+\label{fig:design}
+\end{figure*}
+
+\subsection{Data}
+CHB-MIT \citep{shoeb2010application,goldberger2000physionet}: 24 cases from 23 people (chb01 and chb21 are one person, kept together), 683 usable records, 185 seizures. Siena \citep{detti2020siena}: 14 adults, 47 seizures, 512~Hz resampled to 256~Hz; the patient-specific design fits 8 patients (32 folds). \todo{SeizeIT2 \citep{bhagubai2025seizeit2}: behind-the-ear wearable EEG, two channels; 53 of 125 subjects have three or more seizure recordings (296 folds, about 5{,}000 test hours per seed).} All signals: causal 0.5--40~Hz band-pass, standardization from training windows.
+
+\paragraph{Folds.} Patient-specific, as registered: one fold per seizure record with seizure-free records dealt round-robin; fold $k$ tests on fold $k$, validates on fold $k{+}1$ and trains on the rest (138 folds on CHB-MIT). Test hours are therefore pooled per patient across folds.
+
+\subsection{Detectors}
+EpiDeNet \citep{ingolfsson2023epidenet}, a 4-channel CNN, reimplemented from its Table~I (MAC count matched). Ahlawat's 18-channel 1D CNN \citep{ahlawat2026efficient}, checked against the author's code. EEGformer \citep{busia2024eegformer}, a compact transformer for microcontrollers (two stride-5 convolutions to 81 tokens, one pre-norm encoder block with 8-head attention, 50{,}594 parameters against the published 50.6~K), reimplemented from Table~I and trained in the paper's two phases (pre-training on other patients' seizure records, then fine-tuning within the folds). Training: class-weighted cross-entropy, early stopping on validation loss, 3 seeds (EpiDeNet) or 5 seeds (others).
+
+\subsection{Precisions}
+From each FP32 model: post-training static INT8 with ONNX Runtime (QDQ format; primary); simulated 8-, 6- and 4-bit (weights and activations, fake quantization); 8-bit quantization-aware training fine-tuned from the FP32 weights; and, exploratory, 4-bit weights with 8-bit activations (W4A8) and FP16 \citep{nagel2021whitepaper,gholami2021survey}. For EEGformer both operands of the attention products are quantized; LayerNorm, softmax and GELU stay in float in the simulated paths. Sub-8-bit results are stress points: mainstream microcontrollers have no native sub-8-bit arithmetic.
+
+\subsection{Event scoring and the frontier}
+\label{sec:endpoint}
+Each precision gets its own threshold, chosen on validation windows for specificity 0.995. Window scores (1~s hop) are thresholded and smoothed by a causal moving window of $w \in \{4, 8, \dots, 120\}$~s; alarms are scored as events with SzCORE \citep{dan2024szcore}, and latency is from seizure onset (missed seizures censored at $+\infty$). Across smoothing widths each model traces a frontier of false alarms per 24~h against median latency (Figure~\ref{fig:frontier}).
+
+\paragraph{Primary endpoint.} FP32's operating point is its default smoothing (12~s), with false-alarm rate $FA_0$ and latency $L_0$. A quantized model's latency at exactly $FA_0$ is interpolated along its own frontier; \emph{excess latency} is that latency minus $L_0$ (censored if the model never reaches $FA_0$). It measures a shift of the curve, not a move along it. The null is the same quantity between every ordered pair of FP32 seeds of a patient; its central 95\% is the \emph{seed band}. The pooled value is the median over seeds within a patient, then over patients, with a patient bootstrap interval \citep{efron1993bootstrap} and a random-intercept mixed model \citep{seabold2010statsmodels}.
+
+\paragraph{Decision rule (registered).} H1 is supported if pooled INT8 excess latency lies above the seed band and is at least 2~s; not supported if it lies inside the band or below 2~s.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_frontier.pdf}
+\caption{The endpoint on one patient-seed (chosen as the one whose 4-bit value is closest to the pooled 4-bit value). Each point is a smoothing width. At FP32's operating point (square), INT8 needs no extra latency; simulated 4-bit needs 16~s more to raise as few false alarms.}
+\label{fig:frontier}
+\end{figure}
+
+\subsection{Pre-registration and fidelity checks}
+The study was registered on OSF before the first run and updated eight times, each before the run it concerned (a ninth registers SeizeIT2) (Appendix~\ref{app:updates}). Because a reimplementation that does not reproduce its paper says little about that paper's detector, each detector had registered fidelity checks (Table~\ref{tab:fidelity}): an operating-point check (FP32 test specificity within $0.995 \pm 0.005$ for at least two thirds of patient-seeds) and, where possible, a protocol-matched check against the paper's own reported detection rate and false alarms. A detector whose checks fail is reported as exploratory. All runs were repeated bit-identically across GPUs before starting, and jobs run under GPU memory pressure were rerun and compared array by array (all identical).
+
+\subsection{Post-hoc analyses}
+Labelled exploratory and computed after the registered results were read: two one-sided equivalence tests with a $\pm2$~s margin \citep{schuirmann1987tost,lakens2017equivalence}; the smallest shift detectable with 80\% power; window metrics against the frontier; a cost-weighted operating point; threshold transfer; and false-alarm definitions.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Fidelity}
+Table~\ref{tab:fidelity}. Only Ahlawat's detector passed every check, so it carries the confirmatory test; EpiDeNet, EEGformer and Siena are exploratory. Every failure was on false alarms or specificity, never on detection (Section~\ref{sec:fpdefs}).
+
+\begin{table}[t]
+\caption{Registered fidelity checks.}
+\label{tab:fidelity}
+\centering\small
+\begin{tabular}{p{0.38\columnwidth}p{0.34\columnwidth}l}
+\toprule
+Check & Result & Pass \\
+\midrule
+EpiDeNet, FP32 gate & det.\ 0.926; 5.83 voted FP/h (need 1.12--4.48) & no \\
+EpiDeNet, protocol-matched & det.\ 0.951; 15.56 voted FP/h & no \\
+Ahlawat, implementation & matches author code & yes \\
+Ahlawat, operating point & 87/120 in band (need 80) & yes \\
+EEGformer, architecture & shapes; 50{,}594 params & yes \\
+EEGformer, operating point & 106/120 (need 80) & yes \\
+EEGformer, protocol-matched & 44/44 detected; 22.65 event FP/h (need 0.075--0.30) & no \\
+Siena, patient-specific & 12/40 (need 27) & no \\
+Siena, cross-patient & 34/70 (need 47) & no \\
+\todo{SeizeIT2, EEGformer / EpiDeNet} & \todo{pending} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{INT8 does not move the frontier; 4-bit does}
+Figure~\ref{fig:forest} and Table~\ref{tab:main}. In the confirmatory test (Ahlawat, 24 patients $\times$ 5 seeds), pooled INT8 excess latency was $-0.13$~s (95\% CI $-0.30$ to $0.00$; mixed model $0.01$~s), inside the seed band ($-9.91$ to $14.93$~s) and below 2~s: \textbf{H1 was not supported}. EpiDeNet ($+0.22$~s) and EEGformer ($+0.25$~s) agreed. Quantization-aware 8-bit and simulated 6-bit stayed inside their bands. Simulated 4-bit delayed alarms by 16.2~s (Ahlawat) and 20.7~s (EpiDeNet), and EEGformer under 4-bit never reached FP32's false-alarm rate in 95 of 120 patient-seeds. W4A8 matched FP32 (0.00~s for Ahlawat and EEGformer, 0.50~s for EpiDeNet), so the 4-bit cost comes from quantizing activations. FP16 was 0.00~s throughout. On Siena, where the operating-point check failed, INT8 was $+5.50$~s inside a wide band ($-42$ to $42$~s).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_forest.pdf}
+\caption{Pooled excess latency with 95\% patient-bootstrap intervals, per detector and precision. Grey: each detector's FP32 seed band (the registered null); green: the $\pm2$~s equivalence margin. Triangles: censored (the pooled model never reaches FP32's false-alarm rate). Intervals are truncated at 30~s.}
+\label{fig:forest}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Pooled excess latency (s) at FP32's false-alarm rate: median of patient medians [95\% patient-bootstrap CI]; mixed-model mean in parentheses. Seed band = central 95\% of FP32 seed-pair values.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{lllll}
+\toprule
+& EpiDeNet (expl.) & \textbf{Ahlawat (confirmatory)} & EEGformer (expl.) & Siena, Ahlawat (expl.) \\
+\midrule
+Models & 414 (3 seeds) & 690 (5 seeds) & 690 + 120 pre-trained & 160 \\
+Seed band & $-5.87$ to $9.57$ & $-9.91$ to $14.93$ & $-5.26$ to $9.39$ & $-42.2$ to $42.0$ \\
+INT8 & 0.22 [0.00, 0.67] & \textbf{$-0.13$ [$-0.30$, 0.00]} (0.01) & 0.25 [$-0.18$, 1.00] (1.43) & 5.50 [0.92, --] \\
+QAT-8 & 0.33 & 0.00 & 0.00 & 0.58 \\
+Sim.\ 6-bit & 0.83 & 0.00 & $-0.50$ & 11.50 \\
+Sim.\ 4-bit & 20.71 & 16.17 [2.79, 32.75] & censored (95/120) & censored \\
+W4A8 & 0.50 & 0.00 & 0.00 & 0.55 \\
+FP16 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{The null is informative: equivalence and power}
+Post hoc, INT8 was equivalent to zero within $\pm2$~s by the patient bootstrap for all three CHB-MIT detectors (90\% intervals: EpiDeNet 0.00 to 0.50~s; Ahlawat $-0.30$ to 0.00~s; EEGformer $-0.14$ to 1.00~s), and by the mixed model for EpiDeNet and Ahlawat but not EEGformer (0.55 to 2.30~s; five of 24 patients carry 80\% of its positive shift). The registered rule could only have declared a shift above the seed band, at least 9.4--14.9~s on CHB-MIT, whereas the patient bootstrap detects a pooled shift of 0.3--1.1~s with 80\% power. The registered rule was conservative; the equivalence result is the informative statement.
+
+\subsection{Window metrics and the frontier}
+Figure~\ref{fig:window}. INT8 changed median window AUROC by at most 0.003, and the frontier by at most 0.25~s: both say ``no change''. Simulated 4-bit lowered AUROC by 0.10--0.14 while delaying alarms by 16~s or more, and within patient-seeds the AUROC change tracked excess latency for 4-bit (Spearman $-0.59$ to $-0.72$) but not for INT8 ($|\rho| \le 0.17$). The metrics disagree on size in the other direction too: EEGformer simulated 6-bit lost 0.11 window AUPRC with no frontier cost ($-0.50$~s). Window metrics can therefore both miss and overstate what a deployed detector does.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/window_vs_frontier.png}
+\caption{Change in window AUROC against excess latency, per patient-seed and precision. Grey band: $\pm2$~s. Censored values drawn at 60~s.}
+\label{fig:window}
+\end{figure*}
+
+\subsection{Cost-weighted operating point}
+Letting each model pick the smoothing width that maximizes $\text{sensitivity} - \lambda \cdot \text{false alarms per 24 h}$, for $\lambda$ from 0.003 to 0.3, INT8's median paired change in best utility against FP32 was 0.000 at every $\lambda$ for EpiDeNet and Ahlawat and between $-0.010$ and $0.000$ for EEGformer; simulated 4-bit lost up to 0.26, 0.10 and 0.84 (Figure~\ref{fig:cost}). Recall at fixed caps of 0.5, 1 and 2 false alarms per day, registered as exploratory, gives the same picture: INT8 paired change 0.000 at every cap for every CHB-MIT detector.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cost_curve.png}
+\caption{Paired change in best achievable utility against FP32 across false-alarm costs $\lambda$; 95\% patient-bootstrap bands.}
+\label{fig:cost}
+\end{figure*}
+
+\subsection{Re-choose the threshold after quantizing}
+\label{sec:threshold}
+With its own validation threshold, a quantized model's test specificity matched FP32's (median change $\le 0.0003$). Reusing FP32's threshold instead (Figure~\ref{fig:threshold}) raised INT8 excess latency to 1.00~s (EpiDeNet), 0.11~s (Ahlawat, 9 of 120 patient-seeds censored) and 3.43~s (EEGformer, 38 of 120 censored); simulated 6-bit fared worse (+25 to +36~s for EpiDeNet and EEGformer; 32 of 120 censored for Ahlawat). The no-change result for INT8 is conditional on recalibration, which costs one pass over validation data.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_threshold.pdf}
+\caption{INT8 excess latency with its own threshold and with FP32's threshold reused; labels give censored patient-seeds.}
+\label{fig:threshold}
+\end{figure}
+
+\subsection{What ``false alarms per hour'' counts}
+\label{sec:fpdefs}
+For the same FP32 models, false positives per hour counted per window were 4.8--21 times the SzCORE event count, and 2.9--14 times when counted per voted window (Figure~\ref{fig:fpdefs}). Within EEGformer's own protocol, false-positive windows outnumbered the events they merge into 5.6-fold. Our three reimplementations failed six of eight checks against their papers, all on false alarms: detection always passed. For EEGformer, re-scoring the saved check scores at higher thresholds shows the model's curve does pass the published operating point (0.871 detection at 0.39 events/h; 0.788 at 0.065), so the failure is the operating point that unstated choices (loss weighting, threshold) produce, not the model's ability to separate seizures; one patient produced 76\% of the false positives. \todo{Unweighted-loss rerun of check C.} Together with SzCORE re-implementation gaps \citep{samanos2025benchmark}, this suggests published false-alarm rates should be compared only under a stated, common definition.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_fpdefs.pdf}
+\caption{The same FP32 models' false positives per hour under three definitions (log scale).}
+\label{fig:fpdefs}
+\end{figure}
+
+\subsection{No patient is vulnerable across models}
+No patient characteristic (seizure count, hours, FP32 false-alarm rate and latency, training seizure windows, or the registered H3 predictor, the share of windows near the threshold) predicted a patient's INT8 shift strongly ($|\rho| \le 0.45$), and the patients that moved most differed between detectors ($\rho$ between $-0.22$ and $0.29$). Per-patient INT8 shifts look like model-specific noise rather than a property of the patient; H3 was not supported.
+
+\subsection{Wearable replication (SeizeIT2)}
+\todo{Pending: registered as update 9; EEGformer and EpiDeNet, each confirmatory only if its operating-point check passes.}
+
+\section{Discussion}
+\label{sec:discussion}
+For the clinically relevant question, whether an 8-bit detector alarms later or more often than its full-precision original, the answer across three detector families is no, to within about a second, provided the threshold is re-chosen after quantization. Below 8 bits the answer changes sharply, and window metrics understate the change. For device developers this argues for a short checklist when certifying a compressed detector: report event-level false alarms and latency for both the original and compressed model at a matched operating point; re-select the threshold on validation data; state how false alarms are counted; and test equivalence, not only difference.
+
+\paragraph{Limitations.} Only one detector passed all its fidelity checks; the others are exploratory, and our reimplementations ran at more sensitive operating points than published. INT8 ran in ONNX Runtime on a CPU, not on a microcontroller, and sub-8-bit results are simulated. The patient-specific design reuses each patient's records across folds; results may differ for cross-patient models (Siena's cross-patient arm was exploratory). The review used PubMed and arXiv with one screener; IEEE Xplore and ACM searches are \todo{in progress}. The post-hoc analyses were not registered and are labelled throughout.
+
+\section{Conclusion}
+Pre-registered across three detector families, INT8 quantization did not change when a seizure detector alarms, while 4-bit did and window metrics mostly failed to show it. Evaluating compressed detectors on their own event-level trade-off, with a recalibrated threshold and an equivalence test, is cheap and should be standard.
+
+\bibliography{references}
+
+\appendix
+\section{Structured review}
+\label{app:review}
+Eligibility: learned seizure detectors (not prediction) from scalp or intracranial EEG, compressed or reduced in precision for deployment, with detection performance reported for the compressed model; reporting follows PRISMA 2020 \citep{page2021prisma}. PubMed (two strings, 2026-11-24): 60 unique records. arXiv (API, two strings, 2026-11-28): 37 unique records. Every cited reference was verified against PubMed, arXiv or the publisher's page (log in the repository). \todo{IEEE Xplore, ACM; full-text screening; PRISMA flow diagram.}
+
+\section{Pre-registration updates}
+\label{app:updates}
+\todo{Table of the nine OSF updates (date, commit, what changed, why), from the repository's prereg folder.}
+
+\section{Compute}
+Training ran on a workstation with two GPUs; quantization and scoring on CPU at 4 threads per job. The Ahlawat run (690 jobs) took 47.7~h; EEGformer (1{,}644 jobs including checks and rescoring) about 29~h. \todo{SeizeIT2.}
+
+\end{document}
