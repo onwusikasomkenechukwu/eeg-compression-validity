@@ -2,9 +2,9 @@
 
 Does post-training quantization move a seizure detector along the false-alarm / latency trade-off that its window-level metrics cannot see?
 
-## Status (2026-11-24)
+## Status (2026-11-28)
 
-Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with seven updates: update 1 (2026-11-10, `0bafefa`) after the FP32 sanity gate failed; update 2 (2026-11-10, `819d4ad`) moving the confirmatory test to Ahlawat's model; update 3 (2026-11-17, `58d8708`) restarting that run on a GPU workstation; update 4 (2026-11-17) recording the workstation details; update 5 (2026-11-19) adding a repeatability check of jobs run under GPU memory pressure; update 6 (2026-11-23, `3ff0469`) registering a replication on Siena; update 7 (2026-11-24) applying the memory-pressure check to the Siena jobs. Registered text: `prereg/OSF_FORM.md`, `prereg/OSF_UPDATE_FORM.md`, `prereg/OSF_UPDATE_AHLAWAT.md`, `prereg/OSF_UPDATE_WORKSTATION.md`, `prereg/OSF_UPDATE_4.md`, `prereg/OSF_UPDATE_5.md`, `prereg/OSF_UPDATE_6.md`, `prereg/OSF_UPDATE_7.md`.
+Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with eight updates: update 1 (2026-11-10, `0bafefa`) after the FP32 sanity gate failed; update 2 (2026-11-10, `819d4ad`) moving the confirmatory test to Ahlawat's model; update 3 (2026-11-17, `58d8708`) restarting that run on a GPU workstation; update 4 (2026-11-17) recording the workstation details; update 5 (2026-11-19) adding a repeatability check of jobs run under GPU memory pressure; update 6 (2026-11-23, `3ff0469`) registering a replication on Siena; update 7 (2026-11-24) applying the memory-pressure check to the Siena jobs; update 8 (2026-11-27, `9ab65fb`) registering a second test of H1 with a second detector family, EEGformer. Registered text: `prereg/OSF_FORM.md`, `prereg/OSF_UPDATE_FORM.md`, `prereg/OSF_UPDATE_AHLAWAT.md`, `prereg/OSF_UPDATE_WORKSTATION.md`, `prereg/OSF_UPDATE_4.md`, `prereg/OSF_UPDATE_5.md`, `prereg/OSF_UPDATE_6.md`, `prereg/OSF_UPDATE_7.md`, `prereg/OSF_UPDATE_8.md`.
 
 | Step | Result | Where |
 |---|---|---|
@@ -20,6 +20,9 @@ Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with seven updates: updat
 | Siena replication, patient-specific arm: 8 patients x 5 seeds, 160 models (update 6) | **Fidelity check failed** (12/40 patient-seeds, 27 needed), so exploratory. INT8 +5.50 s inside a wide FP32 seed band (-42.2 to 42.0 s); 4-bit censored in 25/40; INT8 paired sensitivity change 0.000 at 0.5 and 1 per 24 h, -0.10 at 2. 1 job rerun under update 7: identical | `runs/stage2_siena/` |
 | Siena, cross-patient arm: leave one of 14 patients out, 70 models (update 6) | **Fidelity check failed** (34/70, 47 needed), so exploratory. INT8 never reaches FP32's false-alarm rate in 28/70 (10 of 14 patients), so its pooled value is undefined; INT8 paired sensitivity change 0.000 at every cap. 5 jobs rerun under update 7: identical | `runs/stage2_siena_cross/` |
 | W4A8 and FP16 of the Siena patient-specific models (exploratory) | W4A8 +0.55 s, FP16 0.00 s | `runs/stage2_siena_bitwidths/` |
+| EEGformer protocol-matched check (fidelity check C, update 8): chb01-chb08, the paper's protocol, 3 seeds | **Failed**: 44/44 seizures detected (pass), 22.65 false-positive events/h (needs 0.075-0.30; published 0.15) | `runs/eegformer_check/fidelity_check_c.md` |
+| EEGformer, second test of H1: 24 patients x 5 seeds, 690 models after 120 pre-trainings (update 8) | Checks A (architecture) and B (106/120, 80 needed) passed, C failed, so **exploratory**. INT8 +0.25 s (95% CI -0.18 to 1.00) inside the FP32 seed band (-5.26 to 9.39 s); mixed-model mean 1.43 s (0.38 to 2.47); 4-bit censored in 95/120; INT8 unchanged at every cap. No failed jobs, no GPU memory warnings | `runs/stage4_eegformer/` |
+| W4A8 and FP16 of the EEGformer models (exploratory) | W4A8 0.00 s, FP16 0.00 s; no sensitivity change at any cap | `runs/stage4_eegformer_bitwidths/` |
 
 The laptop's partial CPU run of the confirmatory test (236 jobs, stopped under update 3) is set aside in `runs/stage1_ahlawat/`, not part of any result.
 
@@ -34,9 +37,10 @@ Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Liter
 | `src/siena.py` | Siena: temporal-4 bipolar channels derived from referential T3/T4/T5/T6, 512 -> 256 Hz; validated seizure-list parser with documented corrections |
 | `src/seizeit2.py` | SeizeIT2 (BIDS): the subject's main two-channel behind-the-ear montage; seizures from `*_events.tsv` |
 | `src/epidenet.py` | EpiDeNet from its Table I (checked against the paper's MAC count; channel pooling adapts below 4 channels) |
-| `src/models.py` | Model specs: EpiDeNet (Stage 0) and Ahlawat's 1D CNN (primary from update 2) with their windows, rates and training settings |
+| `src/models.py` | Model specs: EpiDeNet (Stage 0), Ahlawat's 1D CNN (primary from update 2) and EEGformer (update 8) with their windows, rates and training settings |
+| `src/eegformer.py` | EEGformer from its Table I (50,594 parameters); attention products as quantizable `MatMul` modules |
 | `src/quantize.py` | ONNX Runtime static INT8 (primary), simulated 8/6/4-bit (dose-response), quantization-aware 8-bit training; W4A8 and simulated FP16 (exploratory) |
-| `src/pipeline.py` | One fold, any dataset / model / arm: train FP32, quantize, threshold, smooth, score with SzCORE, latency |
+| `src/pipeline.py` | One fold, any dataset / model / arm: train FP32, quantize, threshold, smooth, score with SzCORE, latency; EEGformer pre-training and its protocol-matched check |
 | `src/scoring.py` | SzCORE event scoring and the plan's latency metric |
 | `src/frontier.py` | Patient frontiers, interpolated excess latency (primary endpoint), seed null, pooled endpoint |
 | `src/stats.py` | Patient bootstrap, mixed-effects model, concentration, H3 dwell time and error autocorrelation |
@@ -48,6 +52,8 @@ Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Liter
 | `scripts/sanity_gate.py` | The registered FP32 sanity gate and the protocol-matched reimplementation check (`--protocol`, `--loss`) |
 | `scripts/rescore_bitwidths.py` | Exploratory: W4A8 and FP16 versions of finished models, from their saved weights |
 | `scripts/check_epidenet.py`, `scripts/check_ahlawat.py` | Implementation checks: EpiDeNet's MAC count; Ahlawat's model against the EEGCNN class in his code |
+| `scripts/check_eegformer.py`, `scripts/eegformer_gate.py` | EEGformer fidelity checks A (architecture, INT8 operator coverage) and C (protocol-matched) |
+| `scripts/run_eegformer_ws.sh` | The whole EEGformer run on the workstation: `preflight`, `run --registered`, `status` |
 | `tests/test_core.py` | Correctness tests (scoring, alarm timing, folds, BN folding, quantization, QAT, endpoint, statistics, dataset counts) |
 | `runs/` | Outputs per run (see Status above); `pilot_chb01_v1/GATE.md` is the pipeline-gate report from the chb01 pilot |
 
