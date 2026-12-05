@@ -1,6 +1,6 @@
 # Post-hoc findings for the MLHC paper (exploratory)
 
-Computed 2026-11-28 from the committed job summaries, after every registered result had been read; none is pre-registered, and none changes a registered result. Tables and figures: `POSTHOC.md` (regenerate with `scripts/posthoc_mlhc.py`, command in its header). Check C diagnosis: `runs/eegformer_check/diagnosis.md` (`scripts/eegformer_check_diagnosis.py`). Siena is included where it adds something; its fidelity check failed, so it is exploratory twice over.
+Computed 2026-11-28 from the committed job summaries, after every registered result had been read; none is pre-registered, and none changes a registered result. Tables and figures: `POSTHOC.md` (regenerate with `scripts/posthoc_mlhc.py`, command in its header). Check C diagnosis: `runs/eegformer_check/diagnosis.md` (`scripts/eegformer_check_diagnosis.py`). Siena is included where it adds something; its fidelity check failed, so it is exploratory twice over. SeizeIT2 (update 9, both operating-point checks passed) was added on 2026-12-05 with the same script, unchanged apart from extra columns (subjects with a defined value, subjects whose median is censored), a grid layout for the figures, the SeizeIT2 rows of the fidelity table, and within-dataset patient comparisons.
 
 ## 1. The null is informative: INT8 is equivalent within ±2 s
 
@@ -75,3 +75,14 @@ Computed 2026-11-28 from the committed job summaries, after every registered res
     At 0.995 it would meet the registered pass rule, but that threshold was picked on test data, so this does not rescue check C.
   - **chb06** still produces most of the false positives (62%).
   - **Reading:** both unstated choices matter. Class weighting raises the false positives about 2.5-fold. The decision threshold matters more: at 0.5, neither loss comes within a factor of 30 of the published 0.15 per hour. The published operating point needs a threshold near 0.99 or above, or an equivalent calibration step, and the paper does not state one.
+
+## SeizeIT2 (added 2026-12-05)
+
+The registered result (H1 supported for both detectors) is in `runs/stage5_seizeit2_*/stats.md` and `paper/deviations_and_failed_gate.md`. Post hoc, from `POSTHOC.md`:
+
+- **Equivalence and power.** No INT8 result is equivalent to zero; only EEGformer's QAT-8 is (90% interval 0.00 to 1.00 s). The seed bands are wide (registered rule could only declare shifts above 16.5 and 24.8 s), and INT8 exceeds both. Pooled values come from the 32 (EEGformer) and 28 (EpiDeNet) subjects where FP32 detects at least half the seizures; INT8's median is censored in 23 and 12 of them.
+- **Window metrics agree here.** INT8 lowered median window AUROC by 0.175 (EEGformer) and 0.058 (EpiDeNet), and the AUROC change tracked excess latency within subject-seeds (rho -0.69 and -0.43). Only 2 and 3 of 265 subject-seeds were discordant. Unlike CHB-MIT, the window metrics would have flagged the problem.
+- **False-alarm definitions.** Window FP/h was 9.0x (EEGformer) and 21.0x (EpiDeNet) the SzCORE event count; voted windows 4.4x and 15.0x.
+- **Cost-weighted operating point.** INT8 lost 0.18-0.25 utility at every lambda for EEGformer (with up to 0.29 sensitivity given up), 0.00-0.06 for EpiDeNet. QAT-8: 0.000.
+- **Threshold transfer.** Own-threshold test specificity matched FP32 (median change +0.0008 and +0.0004), yet INT8 still failed; reusing FP32's threshold made it worse (censored in 114 and 80 of 265).
+- **Which subjects move.** The same subjects moved in both detectors (rho 0.54 over 28), unlike CHB-MIT (rho -0.22 to 0.29). No characteristic predicted it strongly (largest |rho| 0.57, FP32 latency with EpiDeNet); the H3 dwell measure correlated negatively.

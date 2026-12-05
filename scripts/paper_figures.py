@@ -27,7 +27,12 @@ from posthoc_mlhc import boot, excess_by, frontiers, load, pct  # noqa: E402
 
 OUT = os.path.join(ROOT, "paper", "mlhc", "figures")
 RUNS = [("EpiDeNet", "runs/stage0"), ("Ahlawat (confirmatory)", "runs/stage1_ahlawat_ws"),
-        ("EEGformer", "runs/stage4_eegformer"), ("Siena (Ahlawat)", "runs/stage2_siena")]
+        ("EEGformer", "runs/stage4_eegformer"), ("Siena (Ahlawat)", "runs/stage2_siena"),
+        ("SeizeIT2 EEGformer (confirmatory)", "runs/stage5_seizeit2_eegformer"),
+        ("SeizeIT2 EpiDeNet (confirmatory)", "runs/stage5_seizeit2_epidenet")]
+SHORT = {"EpiDeNet": "EpiDeNet", "Ahlawat (confirmatory)": "Ahlawat", "EEGformer": "EEGformer", "Siena (Ahlawat)": "Siena",
+         "SeizeIT2 EEGformer (confirmatory)": "SZ2 EEGformer", "SeizeIT2 EpiDeNet (confirmatory)": "SZ2 EpiDeNet"}
+NO_SIENA = [r for r in RUNS if not r[0].startswith("Siena")]
 COL = {"fp32": "#222222", "int8": "#1f77b4", "sim6": "#ff7f0e", "sim4": "#d62728", "qat8": "#2ca02c"}
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
 
@@ -35,7 +40,7 @@ plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.righ
 def design():
     fig, ax = plt.subplots(figsize=(10.0, 2.6))
     ax.set_xlim(0, 100), ax.set_ylim(0, 30), ax.axis("off")
-    boxes = [(1, "Data", "CHB-MIT: 24 patients\nSiena: 14 patients\nSeizeIT2: wearable, 2 ch\npatient-specific folds"),
+    boxes = [(1, "Data", "CHB-MIT: 24 patients\nSiena: 14 patients\nSeizeIT2: 53, wearable 2 ch\npatient-specific folds"),
              (21, "Detectors", "EpiDeNet (CNN)\nAhlawat (CNN, 18 ch)\nEEGformer (transformer)\n3-5 seeds each"),
              (41, "Same weights", "FP32 (reference)\nINT8 post-training\nsim 8/6/4-bit, QAT-8\nW4A8, FP16"),
              (61, "Event scoring", "threshold per model\n(validation spec. 0.995)\nsmoothing 4-120 s\nSzCORE events"),
@@ -92,7 +97,7 @@ def forest():
             pooled_val, per = pooled_excess(excess_by(fr, m))
             lo, hi = pct(boot(list(per.values())), 2.5, 97.5)
             rows.append((name, m, pooled_val, lo, hi, band))
-    fig, ax = plt.subplots(figsize=(6.2, 3.6))
+    fig, ax = plt.subplots(figsize=(6.2, 5.2))
     y = 0
     ticks, labels = [], []
     cap = 30
@@ -121,25 +126,28 @@ def forest():
 
 
 def threshold():
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
-    names = [n for n, _ in RUNS[:3]]
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    names = [SHORT[n] for n, _ in NO_SIENA]
     own, reuse, cens = [], [], []
-    for _, path in RUNS[:3]:
+    cap = 60
+    for _, path in NO_SIENA:
         fr = frontiers(load(path))
-        own.append(pooled_excess(excess_by(fr, "int8"))[0])
+        own.append(min(pooled_excess(excess_by(fr, "int8"))[0], cap))
         tr = excess_by(fr, "int8", "fp32")
-        reuse.append(pooled_excess(tr)[0])
+        reuse.append(min(pooled_excess(tr)[0], cap))
         vals = [x for ss in tr.values() for x in ss.values()]
         cens.append(f"{sum(v == math.inf for v in vals)}/{len(vals)}")
     x = np.arange(len(names))
     ax.bar(x - 0.18, own, 0.36, color=COL["int8"], label="INT8, own threshold")
     ax.bar(x + 0.18, reuse, 0.36, color="#9ecae1", label="INT8, FP32's threshold reused")
     for i, c in enumerate(cens):
-        ax.text(x[i] + 0.18, reuse[i] + 0.1, f"cens. {c}", ha="center", fontsize=6)
-    ax.set_xticks(x), ax.set_xticklabels([n.split(" ")[0] for n in names])
+        ax.text(x[i] + 0.18, reuse[i] * 1.15 + 0.3, f"cens.\n{c}", ha="center", fontsize=5.5)
+    ax.set_xticks(x), ax.set_xticklabels([n.replace(" ", "\n") for n in names], fontsize=6.5)
+    ax.set_yscale("symlog", linthresh=2)
+    ax.set_ylim(-1, cap * 3)
     ax.axhline(0, color="k", lw=0.5)
-    ax.set_ylabel("pooled excess latency (s)")
-    ax.legend(fontsize=6.5, frameon=False)
+    ax.set_ylabel(f"pooled excess latency (s; censored at {cap})")
+    ax.legend(fontsize=6, frameon=False, loc="upper left")
     fig.savefig(os.path.join(OUT, "fig_threshold.pdf"), bbox_inches="tight")
     plt.close(fig)
 
@@ -147,7 +155,7 @@ def threshold():
 def fpdefs():
     from collections import defaultdict
     from frontier import DEFAULT_SMOOTH
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
     names, vals = [], []
     for name, path in RUNS:
         jobs = load(path)
@@ -161,14 +169,14 @@ def fpdefs():
                     a[1] += e["fp_per_h_vote"] * e["hours"]
                     a[2] += next(r["fp"] for r in j["frontier"] if r["variant"] == "fp32" and r["thr_mode"] == "own" and r["smooth_s"] == DEFAULT_SMOOTH)
                     a[3] += e["hours"]
-        names.append(name.split(" ")[0])
+        names.append(SHORT[name])
         vals.append([float(np.mean([a[i] / a[3] for a in by.values()])) for i in range(3)])
     vals = np.array(vals)
     x = np.arange(len(names))
     for i, (lab, c) in enumerate([("per window", "#08519c"), ("per voted window", "#4292c6"), ("SzCORE event", "#c6dbef")]):
         ax.bar(x + (i - 1) * 0.26, vals[:, i], 0.26, color=c, label=lab)
     ax.set_yscale("log")
-    ax.set_xticks(x), ax.set_xticklabels(names)
+    ax.set_xticks(x), ax.set_xticklabels([n.replace(" ", "\n") for n in names], fontsize=6.5)
     ax.set_ylabel("FP32 false positives per hour")
     ax.legend(fontsize=6.5, frameon=False)
     fig.savefig(os.path.join(OUT, "fig_fpdefs.pdf"), bbox_inches="tight")

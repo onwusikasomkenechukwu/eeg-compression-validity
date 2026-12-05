@@ -20,7 +20,8 @@ was computed after the registered results had been read). Runs from the job summ
 
 Usage: python scripts/posthoc_mlhc.py --out paper/posthoc \
          --runs EpiDeNet=runs/stage0 Ahlawat=runs/stage1_ahlawat_ws EEGformer=runs/stage4_eegformer \
-                Siena=runs/stage2_siena
+                Siena=runs/stage2_siena SeizeIT2-EEGformer=runs/stage5_seizeit2_eegformer \
+                SeizeIT2-EpiDeNet=runs/stage5_seizeit2_epidenet
 """
 import argparse
 import glob
@@ -45,6 +46,7 @@ TARGET_SPEC = 0.995
 LAMBDAS = [0.003, 0.01, 0.03, 0.1, 0.3]
 N_BOOT = 2000
 CHB_DETECTORS = ("EpiDeNet", "Ahlawat", "EEGformer")
+DATASETS = (CHB_DETECTORS, ("SeizeIT2-EEGformer", "SeizeIT2-EpiDeNet"))  # groups compared patient by patient
 COLORS = {"int8": "#1f77b4", "sim8": "#17becf", "sim6": "#ff7f0e", "sim4": "#d62728", "qat8": "#2ca02c"}
 
 
@@ -111,7 +113,8 @@ def equivalence(name, fr, md):
     md += [f"FP32 seed band {f(band[0])} to {f(band[1])} s. The registered rule (above the band and >= {MARGIN:g} s) "
            f"could declare a pooled shift only from {f(max(band[1], MARGIN))} s.", "",
            "| model | pooled | 90% bootstrap CI | equivalent within +/-2 s (bootstrap) | mixed-model mean [90% CI] | "
-           "equivalent (mixed model) | bootstrap SE | shift detected with 80% power |", "|---|---|---|---|---|---|---|---|"]
+           "equivalent (mixed model) | bootstrap SE | shift detected with 80% power | patients with a defined value | "
+           "patients whose median is censored |", "|---|---|---|---|---|---|---|---|---|---|"]
     for m in MODELS:
         ex = excess_by(fr, m)
         if not ex:
@@ -131,7 +134,9 @@ def equivalence(name, fr, md):
         se_b = float(np.std(fin)) if len(fin) == len(b) else math.inf
         mde = (1.959964 + 0.841621) * se_b
         md.append(f"| {m} | {f(pooled)} | [{f(lo)}, {f(hi)}] | {'yes' if eq_b else 'no'} | {mtxt} | "
-                  f"{'yes' if eq_m else 'no'} | {f(se_b)} | {f(mde)} |")
+                  f"{'yes' if eq_m else 'no'} | {f(se_b)} | {f(mde)} | "
+                  f"{sum(not math.isnan(v) for v in per_patient.values())}/{len(fr)} | "
+                  f"{sum(v == math.inf for v in per_patient.values())} |")
     md.append("")
 
 
@@ -173,8 +178,12 @@ def plot_window(points, path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     names = list(points)
-    fig, axes = plt.subplots(1, len(names), figsize=(4.2 * len(names), 3.8), sharey=True)
-    axes = np.atleast_1d(axes)
+    cols = min(3, len(names))
+    rows = -(-len(names) // cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(4.2 * cols, 3.6 * rows), sharey=True, squeeze=False)
+    for ax in axes.flat[len(names):]:
+        ax.axis("off")
+    axes = axes.flat[:len(names)]
     colors = COLORS
     top = 60.0
     for ax, n in zip(axes, names):
@@ -186,7 +195,9 @@ def plot_window(points, path):
         ax.axhspan(-MARGIN, MARGIN, color="grey", alpha=0.12)
         ax.set_title(n)
         ax.set_xlabel("change in window AUROC vs FP32")
-    axes[0].set_ylabel(f"excess latency (s; censored drawn at {top:g})")
+    for i, ax in enumerate(axes):
+        if i % cols == 0:
+            ax.set_ylabel(f"excess latency (s; censored drawn at {top:g})")
     axes[-1].legend(fontsize=7, loc="center right")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
@@ -267,8 +278,12 @@ def plot_cost(curves, path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     names = list(curves)
-    fig, axes = plt.subplots(1, len(names), figsize=(4.2 * len(names), 3.6))
-    axes = np.atleast_1d(axes)
+    cols = min(3, len(names))
+    rows = -(-len(names) // cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(4.2 * cols, 3.4 * rows), squeeze=False)
+    for ax in axes.flat[len(names):]:
+        ax.axis("off")
+    axes = axes.flat[:len(names)]
     for ax, n in zip(axes, names):
         for m, cur in curves[n].items():
             if m not in ("int8", "sim6", "sim4", "qat8"):
@@ -349,15 +364,16 @@ def which_patients(per_det, md):
         worst = sorted(per_patient.items(), key=lambda kv: -kv[1] if not math.isnan(kv[1]) else math.inf)[:5]
         cells = []
         for k in ("seizures", "hours", "FP32 FA/24h", "FP32 latency", "train seizure windows", "dwell"):
-            ps = [p for p in per_patient if p in feats]
+            ps = [p for p in per_patient if p in feats and not math.isnan(per_patient[p]) and not math.isnan(feats[p][k])]
             cells.append(f(spearman([feats[p][k] for p in ps], [min(per_patient[p], 1e6) for p in ps])))
         md.append(f"| {name} | " + ", ".join(f"{p} {f(v, 1)}" for p, v in worst) + " | " + " | ".join(cells) + " |")
-    names = [n for n in CHB_DETECTORS if n in per_det]
-    if len(names) >= 2:
-        md += ["", "Do the same patients move? Spearman correlation of per-patient median INT8 excess latency between detectors:", ""]
+    md += ["", "Do the same patients move? Spearman correlation of per-patient median INT8 excess latency between "
+           "detectors on the same dataset:", ""]
+    for group in DATASETS:
+        names = [n for n in group if n in per_det]
         for i, a in enumerate(names):
             for b in names[i + 1:]:
-                ps = sorted(set(per_det[a][0]) & set(per_det[b][0]))
+                ps = sorted(p for p in set(per_det[a][0]) & set(per_det[b][0]) if not (math.isnan(per_det[a][0][p]) or math.isnan(per_det[b][0][p])))
                 md.append(f"- {a} vs {b}: rho {f(spearman([min(per_det[a][0][p], 1e6) for p in ps], [min(per_det[b][0][p], 1e6) for p in ps]))} "
                           f"over {len(ps)} patients")
     md.append("")
@@ -410,7 +426,9 @@ def main():
            "| Siena patient-specific, operating point | n/a | 12/40 in band | (target) | fail |",
            "| Siena cross-patient, operating point | n/a | 34/70 in band | (target) | fail |",
            "| EEGformer, operating point (check B) | n/a | 106/120 in band | (target) | pass |",
-           "| EEGformer, protocol-matched (check C) | 1.000 | 22.65 event FP/h | 0.727; 0.15 event FP/h | fail |", ""]
+           "| EEGformer, protocol-matched (check C) | 1.000 | 22.65 event FP/h | 0.727; 0.15 event FP/h | fail |",
+           "| SeizeIT2 EEGformer, operating point (check B) | n/a | 209/265 in band | (target) | pass |",
+           "| SeizeIT2 EpiDeNet, operating point (check B) | n/a | 193/265 in band | (target) | pass |", ""]
 
     md += ["## 4. Cost-weighted operating point", ""]
     curves = defaultdict(dict)
@@ -423,13 +441,13 @@ def main():
     for name, path, jobs, fr in dets:
         threshold_transfer(name, jobs, fr, md)
 
-    md += ["## 6. Which patients move (CHB-MIT detectors)", "",
+    md += ["## 6. Which patients move (CHB-MIT and SeizeIT2 detectors)", "",
            "Spearman correlation across patients between the patient's median INT8 excess latency (censored as "
            "largest) and each characteristic; dwell is the registered H3 predictor (share of FP32 test windows within "
            "0.5 logits of the threshold).", ""]
     per_det = {}
     for name, path, jobs, fr in dets:
-        if name in CHB_DETECTORS:
+        if any(name in g for g in DATASETS):
             per_det[name] = (pooled_excess(excess_by(fr, "int8"))[1], patient_features(jobs, fr, path))
     which_patients(per_det, md)
 
