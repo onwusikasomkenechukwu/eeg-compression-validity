@@ -1,0 +1,11 @@
+[2026-11-29T00:10:13Z] run at commit 74ea240f435f873e0af5c6abe94a5478d14e667c, seeds 0 1 2 3 4
+[2026-11-29T00:10:13Z] signal cache (bte2, every SeizeIT2 recording; fast when already built)
+2848 recordings cached
+[2026-11-29T00:10:36Z] 1/4 EEGformer: 53 subjects, seeds 0 1 2 3 4
+[2026-12-04T09:17:22Z] runs/stage5_seizeit2_eegformer: this attempt 1745 ok, 0 FAILED, 10 GPU memory warning line(s); 1745 of 1745 jobs done
+[2026-12-04T09:17:22Z] WARNING: GPU memory warnings in runs/stage5_seizeit2_eegformer (rerun check as in update 7 before analysis)
+[2026-12-04T09:17:22Z] 2/4 EpiDeNet: 53 subjects, seeds 0 1 2 3 4
+[2026-12-04T15:09:14Z] runs/stage5_seizeit2_epidenet: this attempt 1480 ok, 0 FAILED, 0 GPU memory warning line(s); 1480 of 1480 jobs done
+[2026-12-04T15:09:14Z] 3/4 W4A8 and FP16 from the saved weights
+[2026-12-05T18:52:13Z] 4/4 analyses
+[2026-12-05T18:53:27Z] done. Reports: runs/stage5_seizeit2_eegformer/summary.md, runs/stage5_seizeit2_eegformer/stats.md, runs/stage5_seizeit2_eegformer/caps.md, runs/stage5_seizeit2_epidenet/summary.md, runs/stage5_seizeit2_epidenet/stats.md, runs/stage5_seizeit2_epidenet/caps.md, and the _bitwidths folders

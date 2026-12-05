@@ -1,0 +1,10 @@
+train windows 3817 (347 seizure), val windows 6929 (8 seizure, window grid)
+  epoch 1: val loss 0.5416 (best 0.5416, 0.1 s)
+  epoch 11: val loss 0.1673 (best 0.1673, 0.0 s)
+  epoch 21: val loss 0.0851 (best 0.0851, 0.1 s)
+  epoch 31: val loss 0.0827 (best 0.0820, 0.0 s)
+  epoch 32: val loss 0.0834 (best 0.0820, 0.1 s)
+  epoch 1: val loss 0.2678 (best 0.2678, 0.1 s)
+  epoch 11: val loss 0.2127 (best 0.1762, 0.1 s)
+  epoch 17: val loss 0.1992 (best 0.1280, 0.1 s)
+ok
