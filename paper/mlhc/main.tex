@@ -1,21 +1,23 @@
-% MLHC 2027 draft. Format: MLHC's Research Track is archival in PMLR and has used the JMLR
-% class with the MLHC proceedings option in past years (10-15 pages of main text, references
-% and appendices excluded; double-blind; sections on generalizable insights, data and code
-% availability, and IRB). The 2027 call (submissions open 2027-04-16, ETH Zurich, Aug 11-13)
-% is not yet published: re-check the template, page limit and required sections when it is.
-% Compile on Overleaf with jmlr.cls (pdflatex + bibtex). Not compiled locally.
+% MLHC draft in the MLHC 2026 format (the 2027 call is not out yet). The MLHC 2026 Research Track
+% (PMLR vol. 340) used \documentclass[pmlr]{jmlr} with the header lines below; the camera-ready
+% fills in the volume. Double-blind: keep the anonymous author block and links until acceptance.
+% Compile on Overleaf with pdfLaTeX + BibTeX; jmlr.cls is part of TeX Live, so Overleaf has it.
+% When the 2027 call appears, re-check the template, page limit and required sections.
 \documentclass[pmlr]{jmlr}
 
+\RequirePackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{siunitx}
-\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{adjustbox}
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 
-\jmlrvolume{}
-\jmlryear{2027}
+\jmlrvolume{[VOLUME \# TBD]}
+\jmlryear{2026}
 \jmlrworkshop{Machine Learning for Healthcare}
-\jmlrproceedings{MLHC}{Machine Learning for Healthcare}
+\jmlrproceedings{PMLR}{Proceedings of Machine Learning Research}
 
 \title[Does Compressing a Seizure Detector Change When It Alarms?]{Does Compressing a Seizure Detector Change When It Alarms?\\A Pre-Registered Test of Quantization at the Event Level}
 
@@ -30,7 +32,7 @@ Wearable seizure detectors must run on microcontrollers, so their neural network
 \end{abstract}
 
 \paragraph*{Data and Code Availability}
-All data are public: CHB-MIT \citep{shoeb2010application} on PhysioNet \citep{goldberger2000physionet}, the Siena Scalp EEG database \citep{detti2020siena}, and SeizeIT2 \citep{bhagubai2025seizeit2} on OpenNeuro. Code, the pre-registration and its updates, every job summary and the analysis outputs are in an anonymized repository \todo{anonymized link}; the registration is on OSF \todo{anonymized OSF link}.
+All data are public: CHB-MIT \citep{shoeb2010application} on PhysioNet \citep{goldberger2000physionet}, the Siena Scalp EEG database \citep{detti2020siena}, and SeizeIT2 \citep{bhagubai2025seizeit2} on OpenNeuro. Code, the pre-registration and its updates, every job summary and the analysis outputs are in an anonymized repository, \url{https://anonymous.4open.science/r/eeg-compression-validity-2050/}; the registration is on OSF \todo{anonymized OSF link}.
 
 \paragraph*{Institutional Review Board (IRB)}
 This study uses only public, de-identified datasets and did not require IRB approval.
@@ -61,10 +63,11 @@ We asked this as a pre-registered hypothesis (H1): post-training INT8 quantizati
 
 \paragraph{Decision-aware evaluation.} Weighing false positives against false negatives at the decision level is standard in clinical prediction \citep{vickers2006dca}; equivalence tests support claims of no meaningful effect \citep{schuirmann1987tost,lakens2017equivalence}. We apply both to compression.
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \caption{Compressed seizure detectors and what certifies the compressed model (from the structured review; full extraction in the repository). ``Event FA'': event-level false alarms reported for the compressed model; ``before/after'': the same event metric reported for the uncompressed model too.}
 \label{tab:review}
 \centering\small
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llllcc}
 \toprule
 Study & Compression & Data & Certifying metric & Event FA & Before/after \\
@@ -86,14 +89,15 @@ Study & Compression & Data & Certifying metric & Event FA & Before/after \\
 This work & INT8, 8/6/4-bit, QAT, W4A8 & CHB-MIT, Siena, SeizeIT2 & excess latency & yes & yes \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table*}
 
 \section{Methods}
 \label{sec:methods}
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_design.pdf}
+\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{figures/fig_design.pdf}
 \caption{Study design. Every trained FP32 model is quantized into five other precisions from the same weights; each precision gets its own decision threshold and is scored as events at every smoothing width, so the comparison is paired within a model.}
 \label{fig:design}
 \end{figure*}
@@ -117,9 +121,9 @@ Each precision gets its own threshold, chosen on validation windows for specific
 
 \paragraph{Decision rule (registered).} H1 is supported if pooled INT8 excess latency lies above the seed band and is at least 2~s; not supported if it lies inside the band or below 2~s.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_frontier.pdf}
+\includegraphics[width=0.62\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig_frontier.pdf}
 \caption{The endpoint on one patient-seed (chosen as the one whose 4-bit value is closest to the pooled 4-bit value). Each point is a smoothing width. At FP32's operating point (square), INT8 needs no extra latency; simulated 4-bit needs 16~s more to raise as few false alarms.}
 \label{fig:frontier}
 \end{figure}
@@ -136,10 +140,11 @@ Labelled exploratory and computed after the registered results were read: two on
 \subsection{Fidelity}
 Table~\ref{tab:fidelity}. On CHB-MIT only Ahlawat's detector passed every check, so it carries the confirmatory test; EpiDeNet, EEGformer and Siena are exploratory. On SeizeIT2 both EEGformer and EpiDeNet passed their operating-point checks, so both SeizeIT2 tests are confirmatory. Every failure was on false alarms or specificity, never on detection (Section~\ref{sec:fpdefs}).
 
-\begin{table}[t]
+\begin{table}[tbp]
 \caption{Registered fidelity checks.}
 \label{tab:fidelity}
 \centering\small
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{p{0.38\columnwidth}p{0.34\columnwidth}l}
 \toprule
 Check & Result & Pass \\
@@ -157,23 +162,25 @@ SeizeIT2, EEGformer, operating point & 209/265 (need 177) & yes \\
 SeizeIT2, EpiDeNet, operating point & 193/265 (need 177) & yes \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \subsection{On scalp EEG, INT8 does not move the frontier; 4-bit does}
 Figure~\ref{fig:forest} and Table~\ref{tab:main}. In the confirmatory test (Ahlawat, 24 patients $\times$ 5 seeds), pooled INT8 excess latency was $-0.13$~s (95\% CI $-0.30$ to $0.00$; mixed model $0.01$~s), inside the seed band ($-9.91$ to $14.93$~s) and below 2~s: \textbf{H1 was not supported}. EpiDeNet ($+0.22$~s) and EEGformer ($+0.25$~s) agreed. Quantization-aware 8-bit and simulated 6-bit stayed inside their bands. Simulated 4-bit delayed alarms by 16.2~s (Ahlawat) and 20.7~s (EpiDeNet), and EEGformer under 4-bit never reached FP32's false-alarm rate in 95 of 120 patient-seeds. W4A8 matched FP32 (0.00~s for Ahlawat and EEGformer, 0.50~s for EpiDeNet), so the 4-bit cost comes from quantizing activations. FP16 was 0.00~s throughout. On Siena, where the operating-point check failed, INT8 was $+5.50$~s inside a wide band ($-42$ to $42$~s).
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/fig_forest.pdf}
+\includegraphics[width=0.9\linewidth,height=0.55\textheight,keepaspectratio]{figures/fig_forest.pdf}
 \caption{Pooled excess latency with 95\% patient-bootstrap intervals, per detector and precision. Grey: each detector's FP32 seed band (the registered null); green: the $\pm2$~s equivalence margin. Triangles: censored (the pooled model never reaches FP32's false-alarm rate). Intervals are truncated at 30~s.}
 \label{fig:forest}
 \end{figure*}
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \caption{Pooled excess latency (s) at FP32's false-alarm rate: median of patient medians [95\% patient-bootstrap CI]; mixed-model mean (finite values only) in parentheses. Seed band = central 95\% of FP32 seed-pair values. Censored: the quantized model never reaches FP32's false-alarm rate in the median patient. SeizeIT2 values pool the subjects in which FP32 detects at least half the seizures (32 for EEGformer, 28 for EpiDeNet).}
 \label{tab:main}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lllllll}
 \toprule
 & \multicolumn{4}{c}{Scalp EEG: CHB-MIT and Siena} & \multicolumn{2}{c}{Wearable EEG: SeizeIT2} \\
@@ -191,6 +198,7 @@ W4A8 & 0.50 & 0.00 & 0.00 & 0.55 & 18.85 & 16.81 \\
 FP16 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table*}
 
 \subsection{On wearable EEG, post-training INT8 makes detectors miss seizures}
@@ -207,9 +215,9 @@ Post hoc, INT8 was equivalent to zero within $\pm2$~s by the patient bootstrap f
 \subsection{Window metrics and the frontier}
 Figure~\ref{fig:window}. On scalp EEG, INT8 changed median window AUROC by at most 0.003, and the frontier by at most 0.25~s: both say ``no change''. Simulated 4-bit lowered AUROC by 0.10--0.14 while delaying alarms by 16~s or more, and within patient-seeds the AUROC change tracked excess latency for 4-bit (Spearman $-0.59$ to $-0.72$) but not for INT8 ($|\rho| \le 0.17$). The metrics disagree on size in the other direction too: EEGformer simulated 6-bit lost 0.11 window AUPRC with no frontier cost ($-0.50$~s). Window metrics can therefore both miss and overstate what a deployed detector does. On SeizeIT2 the two agreed in direction: INT8 lowered AUROC by 0.058--0.175 and moved the frontier (Section~\ref{sec:seizeit2}), and the AUROC change tracked excess latency within patient-seeds ($\rho = -0.43$ and $-0.69$).
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
 \centering
-\includegraphics[width=\textwidth]{figures/window_vs_frontier.png}
+\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{figures/window_vs_frontier.png}
 \caption{Change in window AUROC against excess latency, per patient-seed and precision. Grey band: $\pm2$~s. Censored values drawn at 60~s.}
 \label{fig:window}
 \end{figure*}
@@ -217,9 +225,9 @@ Figure~\ref{fig:window}. On scalp EEG, INT8 changed median window AUROC by at mo
 \subsection{Cost-weighted operating point}
 Letting each model pick the smoothing width that maximizes $\text{sensitivity} - \lambda \cdot \text{false alarms per 24 h}$, for $\lambda$ from 0.003 to 0.3, on CHB-MIT INT8's median paired change in best utility against FP32 was 0.000 at every $\lambda$ for EpiDeNet and Ahlawat and between $-0.010$ and $0.000$ for EEGformer; simulated 4-bit lost up to 0.26, 0.10 and 0.84 (Figure~\ref{fig:cost}). Recall at fixed caps of 0.5, 1 and 2 false alarms per day, registered as exploratory, gives the same picture: INT8 paired change 0.000 at every cap for every CHB-MIT detector. On SeizeIT2, INT8 cost EEGformer 0.18--0.25 utility at every $\lambda$ and EpiDeNet up to 0.06, while quantization-aware 8-bit cost nothing (Section~\ref{sec:seizeit2}).
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
 \centering
-\includegraphics[width=\textwidth]{figures/cost_curve.png}
+\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{figures/cost_curve.png}
 \caption{Paired change in best achievable utility against FP32 across false-alarm costs $\lambda$; 95\% patient-bootstrap bands.}
 \label{fig:cost}
 \end{figure*}
@@ -228,9 +236,9 @@ Letting each model pick the smoothing width that maximizes $\text{sensitivity} -
 \label{sec:threshold}
 With its own validation threshold, a quantized model's test specificity matched FP32's (median change $\le 0.0003$). Reusing FP32's threshold instead (Figure~\ref{fig:threshold}) raised INT8 excess latency to 1.00~s (EpiDeNet), 0.11~s (Ahlawat, 9 of 120 patient-seeds censored) and 3.43~s (EEGformer, 38 of 120 censored); simulated 6-bit fared worse (+25 to +36~s for EpiDeNet and EEGformer; 32 of 120 censored for Ahlawat). The no-change result for INT8 on scalp EEG is conditional on recalibration, which costs one pass over validation data. On SeizeIT2, where INT8 already failed with its own threshold, reusing FP32's made it worse (censored in 114 and 80 of 265 patient-seeds).
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_threshold.pdf}
+\includegraphics[width=0.62\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig_threshold.pdf}
 \caption{INT8 excess latency with its own threshold and with FP32's threshold reused; labels give censored patient-seeds.}
 \label{fig:threshold}
 \end{figure}
@@ -239,9 +247,9 @@ With its own validation threshold, a quantized model's test specificity matched 
 \label{sec:fpdefs}
 For the same FP32 models, false positives per hour counted per window were 4.8--21 times the SzCORE event count, and 2.9--15 times when counted per voted window (Figure~\ref{fig:fpdefs}). Within EEGformer's own protocol, false-positive windows outnumbered the events they merge into 5.6-fold. Our reimplementations failed six of the ten registered fidelity checks, all on false alarms or specificity: detection always passed. For EEGformer, re-scoring the saved check scores at higher thresholds shows the model's curve does pass the published operating point (0.871 detection at 0.39 events/h; 0.788 at 0.065), so the failure is the operating point that unstated choices (loss weighting, threshold) produce, not the model's ability to separate seizures; one patient produced 76\% of the false positives. Retraining with unweighted cross-entropy lowered false positives from 22.65 to 9.18 events/h at the 0.5 threshold (detection 0.992), still far from 0.15, and its curve reaches the published region at a threshold of 0.995 (0.795 detection, 0.28 events/h); the unstated threshold is the larger cause, class weighting the smaller. Together with SzCORE re-implementation gaps \citep{samanos2025benchmark}, this suggests published false-alarm rates should be compared only under a stated, common definition.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_fpdefs.pdf}
+\includegraphics[width=0.62\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig_fpdefs.pdf}
 \caption{The same FP32 models' false positives per hour under three definitions (log scale).}
 \label{fig:fpdefs}
 \end{figure}
@@ -273,10 +281,11 @@ Eligibility: learned seizure detectors (not prediction) from scalp or intracrani
 \label{app:updates}
 Every update was submitted on OSF before the run it concerned and before any of that run's results were read (Table~\ref{tab:updates}). The full text of each is in the repository.
 
-\begin{table*}[h]
+\begin{table*}[htbp]
 \caption{The registration and its updates. Commit: the code version cited, where the update fixed one.}
 \label{tab:updates}
 \centering\footnotesize
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llp{0.72\textwidth}}
 \toprule
 Update & Date & What changed and why \\
@@ -293,6 +302,7 @@ Registration & 2026-10-25 & Hypotheses, endpoint (excess latency against the FP3
 9 & 2026-11-28 & Replication on SeizeIT2 with EEGformer and EpiDeNet, each confirmatory if its operating-point check passes (74ea240). \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table*}
 
 \section{Compute}
