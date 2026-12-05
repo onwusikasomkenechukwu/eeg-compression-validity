@@ -1,0 +1,7 @@
+fine-tuning windows 1747 (354 seizure), held out 436 (88 seizure)
+  epoch 1: val loss 0.0621 (best 0.0621, 0.3 s)
+  epoch 11: val loss 0.0271 (best 0.0266, 0.3 s)
+  epoch 21: val loss 0.0206 (best 0.0194, 0.3 s)
+  epoch 31: val loss 0.0188 (best 0.0188, 0.3 s)
+  epoch 41: val loss 0.0188 (best 0.0186, 0.2 s)
+ok

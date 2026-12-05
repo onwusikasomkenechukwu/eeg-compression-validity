@@ -1,0 +1,11 @@
+pre-training pool: 211 records, 263384 windows (23944 seizure), held out 65846 (5986 seizure)
+  epoch 1: val loss 0.3725 (best 0.3725, 34.7 s)
+  epoch 11: val loss 0.3352 (best 0.2844, 32.8 s)
+  epoch 21: val loss 0.3240 (best 0.2844, 34.2 s)
+  epoch 31: val loss 0.2666 (best 0.2465, 33.6 s)
+  epoch 41: val loss 0.2298 (best 0.2298, 35.4 s)
+  epoch 51: val loss 0.2665 (best 0.2298, 34.9 s)
+  epoch 61: val loss 0.2808 (best 0.2245, 35.7 s)
+  epoch 71: val loss 0.2508 (best 0.2245, 33.2 s)
+  epoch 74: val loss 0.2562 (best 0.2245, 33.8 s)
+ok
