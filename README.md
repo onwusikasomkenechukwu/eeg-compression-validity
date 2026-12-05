@@ -2,9 +2,9 @@
 
 Does post-training quantization move a seizure detector along the false-alarm / latency trade-off that its window-level metrics cannot see?
 
-## Status (2026-11-28)
+## Status (2026-12-05)
 
-Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with eight updates: update 1 (2026-11-10, `0bafefa`) after the FP32 sanity gate failed; update 2 (2026-11-10, `819d4ad`) moving the confirmatory test to Ahlawat's model; update 3 (2026-11-17, `58d8708`) restarting that run on a GPU workstation; update 4 (2026-11-17) recording the workstation details; update 5 (2026-11-19) adding a repeatability check of jobs run under GPU memory pressure; update 6 (2026-11-23, `3ff0469`) registering a replication on Siena; update 7 (2026-11-24) applying the memory-pressure check to the Siena jobs; update 8 (2026-11-27, `9ab65fb`) registering a second test of H1 with a second detector family, EEGformer. Registered text: `prereg/OSF_FORM.md`, `prereg/OSF_UPDATE_FORM.md`, `prereg/OSF_UPDATE_AHLAWAT.md`, `prereg/OSF_UPDATE_WORKSTATION.md`, `prereg/OSF_UPDATE_4.md`, `prereg/OSF_UPDATE_5.md`, `prereg/OSF_UPDATE_6.md`, `prereg/OSF_UPDATE_7.md`, `prereg/OSF_UPDATE_8.md`.
+Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with nine updates: update 1 (2026-11-10, `0bafefa`) after the FP32 sanity gate failed; update 2 (2026-11-10, `819d4ad`) moving the confirmatory test to Ahlawat's model; update 3 (2026-11-17, `58d8708`) restarting that run on a GPU workstation; update 4 (2026-11-17) recording the workstation details; update 5 (2026-11-19) adding a repeatability check of jobs run under GPU memory pressure; update 6 (2026-11-23, `3ff0469`) registering a replication on Siena; update 7 (2026-11-24) applying the memory-pressure check to the Siena jobs; update 8 (2026-11-27, `9ab65fb`) registering a second test of H1 with a second detector family, EEGformer; update 9 (2026-11-28, `74ea240`) registering a replication on SeizeIT2, wearable behind-the-ear EEG, with EEGformer and EpiDeNet. Registered text: `prereg/OSF_FORM.md`, `prereg/OSF_UPDATE_FORM.md`, `prereg/OSF_UPDATE_AHLAWAT.md`, `prereg/OSF_UPDATE_WORKSTATION.md`, `prereg/OSF_UPDATE_4.md`, `prereg/OSF_UPDATE_5.md`, `prereg/OSF_UPDATE_6.md`, `prereg/OSF_UPDATE_7.md`, `prereg/OSF_UPDATE_8.md`, `prereg/OSF_UPDATE_9.md`.
 
 | Step | Result | Where |
 |---|---|---|
@@ -23,10 +23,14 @@ Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with eight updates: updat
 | EEGformer protocol-matched check (fidelity check C, update 8): chb01-chb08, the paper's protocol, 3 seeds | **Failed**: 44/44 seizures detected (pass), 22.65 false-positive events/h (needs 0.075-0.30; published 0.15) | `runs/eegformer_check/fidelity_check_c.md` |
 | EEGformer, second test of H1: 24 patients x 5 seeds, 690 models after 120 pre-trainings (update 8) | Checks A (architecture) and B (106/120, 80 needed) passed, C failed, so **exploratory**. INT8 +0.25 s (95% CI -0.18 to 1.00) inside the FP32 seed band (-5.26 to 9.39 s); mixed-model mean 1.43 s (0.38 to 2.47); 4-bit censored in 95/120; INT8 unchanged at every cap. No failed jobs, no GPU memory warnings | `runs/stage4_eegformer/` |
 | W4A8 and FP16 of the EEGformer models (exploratory) | W4A8 0.00 s, FP16 0.00 s; no sensitivity change at any cap | `runs/stage4_eegformer_bitwidths/` |
+| EEGformer check C rerun with unweighted cross-entropy (post hoc) | Still fails: 9.18 false-positive events/h at threshold 0.5 (detection 0.992); the curve reaches the published region at threshold 0.995 (0.795, 0.28/h) | `runs/eegformer_check_unweighted/`, `runs/eegformer_check/diagnosis.md` |
+| SeizeIT2, EEGformer: 53 subjects x 5 seeds, 1,480 models after 265 pre-trainings (update 9) | Operating-point check **passed** (209/265, 177 needed), so **confirmatory**. **H1 supported**: pooled INT8 excess latency censored (INT8 never reaches FP32's false-alarm rate in 96 of 141 defined patient-seeds; 23 of 32 subjects), above the seed band (-14.2 to 16.5 s); mixed model 6.15 s (0.77 to 11.53). QAT-8 0.49 s, sim8 27.93 s, sim6 and sim4 censored. Recall at 2 FA/24 h -0.17. 10 GPU memory warnings during pre-training; the rerun check registered in update 9 was not carried out (disclosed) | `runs/stage5_seizeit2_eegformer/` |
+| SeizeIT2, EpiDeNet: 53 subjects x 5 seeds, 1,480 models (update 9) | Operating-point check **passed** (193/265), so **confirmatory**. **H1 supported**: INT8 +35.49 s (95% CI 4.65 to unbounded), above the seed band (-23.1 to 24.8 s); mixed model 8.67 s (2.83 to 14.51). QAT-8 1.59 s, sim8 14.00 s, sim6 and sim4 censored. No change in recall at the caps | `runs/stage5_seizeit2_epidenet/` |
+| W4A8 and FP16 of the SeizeIT2 models (exploratory) | W4A8 +18.85 s (EEGformer), +16.81 s (EpiDeNet); FP16 0.00 s | `runs/stage5_seizeit2_*_bitwidths/` |
 
 The laptop's partial CPU run of the confirmatory test (236 jobs, stopped under update 3) is set aside in `runs/stage1_ahlawat/`, not part of any result.
 
-Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Literature audit: `audit/AUDIT.md`.
+All compute for the paper is finished (the workstation is unavailable until January 2027). Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Post-hoc analyses: `paper/posthoc/`. MLHC draft: `paper/mlhc/`. Literature audit: `audit/AUDIT.md`.
 
 ## Layout
 
