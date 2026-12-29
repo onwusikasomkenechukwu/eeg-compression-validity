@@ -1,8 +1,23 @@
 # EEG Compression Validity
 
-Does post-training quantization move a seizure detector along the false-alarm / latency trade-off that its window-level metrics cannot see?
+**If you shrink a seizure detector to fit on a wearable, does it still raise the alarm in time?**
 
-## Status (2026-12-05)
+A wearable seizure detector runs on a tiny chip, so its neural network has to be compressed, usually by rounding its 32-bit weights to 8-bit integers (INT8). The usual check afterwards scores short windows of EEG one at a time. That tells you whether the model still recognises a seizure; it doesn't tell you when the alarm goes off, or how many false alarms a patient lives with.
+
+This project measures that directly. Each detector is compared with compressed copies of itself, and the question is simple: at the same false-alarm rate, how much later does the compressed one alarm? We call that delay *excess latency*. The main test was pre-registered on OSF before it was run.
+
+**What we found**
+
+- **Hospital scalp EEG (CHB-MIT, 24 patients): no delay.** In the confirmatory test, INT8 changed alarm time by -0.13 s (95% CI -0.30 to 0.00).
+- **Wearable behind-the-ear EEG (SeizeIT2, 53 people): real harm.** INT8 made both detectors we tested worse. EpiDeNet's alarms came 35 s later at the same false-alarm rate (95% CI 4.65 s to unbounded); EEGformer often couldn't match its original false-alarm rate at all.
+- **There is a fix.** Training the network with 8-bit rounding in the loop (quantization-aware training) kept the delay under 2 s on the wearable data.
+- **4-bit was too far.** Simulated 4-bit weights delayed or lost alarms on both datasets.
+
+So a detector that survives compression on hospital recordings may not survive it on the wearable it was compressed for. Test it on data from the device it will run on.
+
+Not every check passed. Several attempts to reproduce published false-alarm rates failed, and the tests that depended on them are labelled exploratory. The table below lists all of it.
+
+## Detailed status (2026-12-05)
 
 Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with nine updates: update 1 (2026-11-10, `0bafefa`) after the FP32 sanity gate failed; update 2 (2026-11-10, `819d4ad`) moving the confirmatory test to Ahlawat's model; update 3 (2026-11-17, `58d8708`) restarting that run on a GPU workstation; update 4 (2026-11-17) recording the workstation details; update 5 (2026-11-19) adding a repeatability check of jobs run under GPU memory pressure; update 6 (2026-11-23, `3ff0469`) registering a replication on Siena; update 7 (2026-11-24) applying the memory-pressure check to the Siena jobs; update 8 (2026-11-27, `9ab65fb`) registering a second test of H1 with a second detector family, EEGformer; update 9 (2026-11-28, `74ea240`) registering a replication on SeizeIT2, wearable behind-the-ear EEG, with EEGformer and EpiDeNet. Registered text: `prereg/OSF_FORM.md`, `prereg/OSF_UPDATE_FORM.md`, `prereg/OSF_UPDATE_AHLAWAT.md`, `prereg/OSF_UPDATE_WORKSTATION.md`, `prereg/OSF_UPDATE_4.md`, `prereg/OSF_UPDATE_5.md`, `prereg/OSF_UPDATE_6.md`, `prereg/OSF_UPDATE_7.md`, `prereg/OSF_UPDATE_8.md`, `prereg/OSF_UPDATE_9.md`.
 
@@ -30,7 +45,7 @@ Pre-registered on OSF (2026-10-25, code at `3a9b77d`), with nine updates: update
 
 The laptop's partial CPU run of the confirmatory test (236 jobs, stopped under update 3) is set aside in `runs/stage1_ahlawat/`, not part of any result.
 
-All compute for the paper is finished (the workstation is unavailable until January 2027). Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Post-hoc analyses: `paper/posthoc/`. MLHC draft: `paper/mlhc/`. Literature audit: `audit/AUDIT.md`.
+All compute for the paper is finished (the workstation is unavailable until January 2027). Draft paper text on the deviations: `paper/deviations_and_failed_gate.md`. Post-hoc analyses: `paper/posthoc/`. Literature audit: `audit/AUDIT.md`.
 
 ## Layout
 
@@ -59,7 +74,7 @@ All compute for the paper is finished (the workstation is unavailable until Janu
 | `scripts/check_eegformer.py`, `scripts/eegformer_gate.py` | EEGformer fidelity checks A (architecture, INT8 operator coverage) and C (protocol-matched) |
 | `scripts/run_eegformer_ws.sh` | The whole EEGformer run on the workstation: `preflight`, `run --registered`, `status` |
 | `scripts/run_seizeit2_ws.sh` | Workstation: post-hoc check C diagnosis (`diagnose`), and the SeizeIT2 replication of update 9 (`preflight`, `run --registered`, `status`) |
-| `scripts/posthoc_mlhc.py`, `scripts/eegformer_check_diagnosis.py` | Post-hoc, exploratory analyses for the MLHC paper (`paper/posthoc/`) and the threshold sweep of EEGformer's check C |
+| `scripts/posthoc_mlhc.py`, `scripts/eegformer_check_diagnosis.py` | Post-hoc, exploratory analyses for the paper (`paper/posthoc/`) and the threshold sweep of EEGformer's check C |
 | `tests/test_core.py` | Correctness tests (scoring, alarm timing, folds, BN folding, quantization, QAT, endpoint, statistics, dataset counts) |
 | `runs/` | Outputs per run (see Status above); `pilot_chb01_v1/GATE.md` is the pipeline-gate report from the chb01 pilot |
 

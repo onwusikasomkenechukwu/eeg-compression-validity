@@ -24,3 +24,7 @@ runs/**/*.claim
 runs/**/*.tmp
 runs/ahlawat_check/processed_chb_mit/
 runs/ahlawat_check/chb-mit-scalp-eeg-database-1.0.0
+
+# Paper draft, kept local
+paper/mlhc/
+paper/mlhc_overleaf.zip
